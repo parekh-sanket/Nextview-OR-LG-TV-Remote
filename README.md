@@ -4,18 +4,28 @@
 
 Every phone at home becomes a remote for your webOS TV. It opens in the browser of an iPhone or Android phone, so **nothing is installed on the phones**. It is free, has no adverts and no account of its own, and works on your own Wi-Fi.
 
-[Install it on the TV](#way-1-install-it-on-the-tv) · [Run it on a computer](#way-2-run-it-on-a-computer) · [Try it without a TV](#try-it-without-a-tv) · [Problems](#problems) · [Contribute](CONTRIBUTING.md)
+[Install it on the TV](#way-1-install-it-on-the-tv) · [Run it on a computer](#way-2-run-it-on-a-computer) · [Try it without a TV](#try-it-without-a-tv) · [Features](docs/features/README.md) · [Problems](#problems) · [Contribute](CONTRIBUTING.md)
 
 ## What it can do
 
 ![Arrows, video, apps, YouTube and more](docs/images/screens.jpg)
 
-- **Remote:** touchpad with scrolling, or arrows with OK. Back, Home, volume, mute, power.
-- **Type:** write on the TV with the keyboard of the phone.
-- **Video:** jump 10 to 40 seconds, play, pause, and a bar to drag for YouTube.
-- **YouTube:** search on the phone and play on the TV, queue, speed. It presses **Skip** on adverts as soon as YouTube allows it, and can silence the others.
-- **Apps and inputs:** open any app, or change to HDMI.
-- **More:** sleep timer, dark or light look, vibration, pointer speed.
+Tap a feature to read everything about it:
+
+| | |
+|---|---|
+| [**Touch and arrows**](docs/features/remote.md) | Touchpad with scrolling, or arrows with OK. Back, Home, volume, mute |
+| [**Typing**](docs/features/typing.md) | Write on the TV with the keyboard of the phone |
+| [**Video**](docs/features/video.md) | Jump 10 to 40 seconds, play and pause, in any app |
+| [**YouTube**](docs/features/youtube.md) | [Search](docs/features/youtube-search.md) on the phone, [play](docs/features/youtube-playing.md) on the TV, [skip adverts](docs/features/youtube-ads.md) |
+| [**Apps and inputs**](docs/features/apps-and-inputs.md) | Open any app, or change to HDMI |
+| [**Power and sleep timer**](docs/features/power-and-timer.md) | Off now, off later, or only the screen |
+| [**PIN**](docs/features/pin.md) | Only your family can use it |
+| [**Settings of a phone**](docs/features/phone-settings.md) | Vibration, pointer, scrolling, dark or light |
+| [**Running on the TV**](docs/features/on-the-tv.md) | In the background, without a computer |
+| [**When the Wi-Fi is bad**](docs/features/connection.md) | It never runs on after you let go |
+
+![YouTube: search on the phone, watch on the TV](docs/images/features/youtube.jpg)
 
 ## Which TVs
 
@@ -145,14 +155,9 @@ Open <http://localhost:8090> and type **1234**. A pretend TV answers, so you can
 
 ## YouTube search on the phone
 
-Without anything more, a search opens in YouTube on the TV. To see the results on the phone, you need a free Google key:
+Without anything more, a search opens in YouTube on the TV. To see the results on the phone, you need a free Google key. [Here is how to make one](docs/features/youtube-search.md#the-free-google-key), in 6 short steps.
 
-1. Go to [console.cloud.google.com](https://console.cloud.google.com) and make a project.
-2. Under **APIs & Services**, **Library**, switch on **YouTube Data API v3**.
-3. Under **Credentials**, choose **Create credentials**, **API key**. Restrict the key to YouTube Data API v3.
-4. Paste it in the **YouTube** tab of the remote, once for the whole home.
-
-The free amount is about 100 searches a day. After that, searches open on the TV again.
+Everything about YouTube: [how it works](docs/features/youtube.md), [searching](docs/features/youtube-search.md), [playing](docs/features/youtube-playing.md), [adverts](docs/features/youtube-ads.md).
 
 ## Problems
 
