@@ -17,6 +17,8 @@ Under **More**, **This phone**. Each phone keeps its own, and they are gone if y
 
 ## On the home screen
 
+![The remote as an icon on the home screen](../images/features/home-screen.jpg)
+
 Add the remote to the home screen and it opens like an app, without the bars of the browser:
 
 - **iPhone:** Safari, **Share**, **Add to Home Screen**.

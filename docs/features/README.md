@@ -4,8 +4,9 @@ Each page says how to use the feature, how it works inside, its limits, and what
 
 | | |
 |---|---|
+| **[Small things that help](small-things.md)** | 30 little features you may not notice |
 | [Touch, arrows, buttons and volume](remote.md) | The first page of the remote |
-| [Typing](typing.md) | The keyboard of the phone writes on the TV |
+| **[Typing](typing.md)** | The keyboard of the phone writes on the TV |
 | [Video](video.md) | Jump, play and pause in any app |
 | **[YouTube](youtube.md)** | Start here for everything about YouTube |
 | ↳ [Searching](youtube-search.md) | Search, speak, paste a link, the free Google key |

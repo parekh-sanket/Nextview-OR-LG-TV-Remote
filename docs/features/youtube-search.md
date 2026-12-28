@@ -16,11 +16,15 @@ Open the **YouTube** tab.
 | Tap **Search on the TV: …** | The results open on the TV, with the arrows ready on the phone |
 | Paste a link | It finds that one video, without a key |
 
+![The last searches, and adding to the queue](../images/features/find-again.jpg)
+
 Your last 8 searches stay on your phone only.
 
 **Links that work:** `youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`, `/live/…` and `/embed/…`. In the YouTube app on the phone, tap **Share**, **Copy link**, and paste it here. Links to whole playlists or channels do not work.
 
 ## Speaking
+
+![Speaking with the microphone of the keyboard](../images/features/speaking.jpg)
 
 1. Tap the microphone in the search box.
 2. Tap the search box, then the **microphone on the phone's keyboard**.

@@ -32,6 +32,20 @@ Change between them with one tap: **Touch**, **Arrows** or **Video**.
 
 [More about touch and buttons](docs/features/remote.md)
 
+### Type on the TV with your phone's keyboard
+
+![What you type on the phone appears on the TV](docs/images/features/typing.jpg)
+
+No more choosing letter after letter with the arrows.
+
+- **Every key appears on the TV at once**, in searches, logins and the web browser.
+- **Paste** a long password or email address.
+- **Your own keyboard:** your language, emojis, and its microphone.
+- **It tells you when:** a big **Type on the TV** button appears when the TV opens a text field.
+- **Delete, Clear and Enter** work from the phone too.
+
+[Everything about typing](docs/features/typing.md)
+
 ### YouTube adverts, skipped by themselves
 
 ![An advert is skipped as soon as YouTube allows it](docs/images/features/youtube-ads.jpg)
@@ -53,17 +67,29 @@ It is not an ad blocker: adverts without a Skip button play to their end. [How i
 - **Jump** 10, 20, 30 or 40 seconds, with two quick taps too.
 - **Next, previous and speed**, from 0.75× to 2×. [More](docs/features/youtube-playing.md)
 
-### Type on the TV
-
-![Typing on the TV with the phone](docs/images/features/typing.jpg)
-
-Choose a text field on the TV and write on your phone. The words appear while you type. Pasting works too. [More](docs/features/typing.md)
-
 ### Apps and HDMI
 
 ![The apps of the TV with their icons, and the inputs](docs/images/features/apps.jpg)
 
 All apps of your TV, with the icons the TV gives. One tap opens them. Under **More** you change to HDMI. [More](docs/features/apps-and-inputs.md)
+
+### Small things you will like
+
+![Three presses become one jump, and dragging the bar](docs/images/features/jump.jpg)
+
+- **Quick jumps add up:** +10 three times is one jump of 30 seconds.
+- **Two quick taps** on a side of the video jump, like in the YouTube app.
+- **Hold a button** to go on: arrows, volume, jumping.
+- **It stops when you stop,** even on bad Wi-Fi.
+- **Your last searches** are one tap away, and **+** puts a video in the queue.
+
+![The time it goes off, and turning only the screen off](docs/images/features/sleep.jpg)
+
+- **"Off at 10:30 PM"** on the first page, when the sleep timer is on.
+- **Only the screen off,** and the music plays on.
+- **All phones know the same:** change the volume on one, and the others show it.
+
+[All 30 small things](docs/features/small-things.md)
 
 ### Everything else
 

@@ -18,6 +18,8 @@ Open a video on the TV, or tap one in the YouTube tab. Then choose **Video** on 
 | The arrows with a line | The video before, or the next one |
 | **1×** | The next speed: 1, 1.25, 1.5, 2, 0.75, and again 1 |
 
+![Three presses become one jump, and dragging the bar](../images/features/jump.jpg)
+
 **The queue:** tap **+** beside a video in the YouTube tab. It plays after the others. The queue belongs to YouTube on the TV, and is gone when the app is closed.
 
 ## How it works

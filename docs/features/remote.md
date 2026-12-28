@@ -8,6 +8,8 @@
 
 **Touch**
 
+![Slide to move, tap to choose, scroll at the side](../images/features/mouse-pad.jpg)
+
 | You do | The TV does |
 |---|---|
 | Slide one finger | The pointer moves. A faster finger moves it further |

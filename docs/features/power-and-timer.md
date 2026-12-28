@@ -22,6 +22,8 @@ The computer sends a wake-up call (Wake-on-LAN) to the hardware address of the T
 
 ## Sleep timer
 
+![The time it goes off, and turning only the screen off](../images/features/sleep.jpg)
+
 **More**, **Switch off by itself**: 30 minutes, 1 hour or 2 hours. The top of the first page then shows when. It counts for the whole home, and goes on when every phone is closed.
 
 What it takes care of:
