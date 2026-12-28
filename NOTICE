@@ -6,3 +6,5 @@ public/style.css and public/kosh.js come unchanged from Kosh Management, Copyrig
 public/haptics.js uses the idea and parts of ios-haptics, MIT License, Copyright (c) 2025 tijn. The licence is in that file.
 
 The app for the TV contains ws, MIT License. The licence is in tv-app/LICENSE-ws, and in the app as LICENSE-ws.
+
+The pictures of apps in test/icons, and in the pictures of the documentation, are only for the pretend TV. The signs of YouTube, Netflix and others come from Simple Icons (CC0 1.0). The names and signs belong to their owners.

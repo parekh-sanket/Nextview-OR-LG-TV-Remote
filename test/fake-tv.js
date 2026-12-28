@@ -4,7 +4,6 @@ import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { deflateSync } from 'node:zlib'
 import { WebSocketServer } from 'ws'
 
 const dir = mkdtempSync(join(tmpdir(), 'tv-'))
@@ -12,13 +11,8 @@ execFileSync('openssl', ['req', '-x509', '-newkey', 'rsa:2048', '-nodes', '-days
 const tls = { key: readFileSync(join(dir, 'k')), cert: readFileSync(join(dir, 'c')) }
 rmSync(dir, { recursive: true })
 
-const crc = b => { let c = ~0; for (const x of b) { c ^= x; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0) } return ~c >>> 0 }
-const chunk = (t, d) => { const b = Buffer.concat([Buffer.from(t), d]), o = Buffer.alloc(b.length + 8); o.writeUInt32BE(d.length); b.copy(o, 4); o.writeUInt32BE(crc(b), b.length + 4); return o }
-function png([r, g, b]) {
-  const n = 80, h = Buffer.alloc(13); h.writeUInt32BE(n); h.writeUInt32BE(n, 4); h[8] = 8; h[9] = 2
-  const row = Buffer.concat([Buffer.from([0]), ...Array(n).fill(Buffer.from([r, g, b]))])
-  return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', h), chunk('IDAT', deflateSync(Buffer.concat(Array(n).fill(row)))), chunk('IEND', Buffer.alloc(0))])
-}
+/** Made for the pretend TV. A real TV gives the real pictures of its apps. */
+const picture = id => readFileSync(new URL(`./icons/${id}.png`, import.meta.url))
 const list = [['youtube.leanback.v4', 'YouTube', '#d02020'], ['netflix', 'Netflix', '#141414'], ['hotstar', 'JioHotstar', '#0a1a4a'], ['amazon', 'Prime Video', '#0f79af'], ['com.zee5', 'ZEE5', '#4b1a6a'], ['com.apple.appletv', 'Apple TV', '#222222'], ['lgchannels', 'LG Channels', '#a01040'], ['browser', 'Web Browser', '#305090'], ['player', 'Media Player', '#206050'], ['gaming', 'LG Gaming Portal', '#402060'], ['home', 'Home Dashboard', '#606060'], ['broken', 'No Picture With A Long Name', '#333333']]
 
 export class FakeTV {
@@ -29,7 +23,7 @@ export class FakeTV {
     this.server = https.createServer(tls, (q, r) => {
       const i = list.findIndex(a => q.url === `/icon/${a[0]}.png`)
       if (i < 0 || list[i][0] === 'broken') { r.writeHead(404); return r.end() }
-      r.writeHead(200, { 'Content-Type': 'image/png' }); r.end(png(list[i][2].match(/\w\w/g).map(h => parseInt(h, 16))))
+      r.writeHead(200, { 'Content-Type': 'image/png' }); r.end(picture(list[i][0]))
     })
     this.wss = new WebSocketServer({ server: this.server })
     this.wss.on('connection', (ws, q) => q.url === '/pointer' ? ws.on('message', m => this.pointer.push(String(m))) : this.talk(ws))

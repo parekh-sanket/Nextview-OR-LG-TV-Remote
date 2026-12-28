@@ -59,13 +59,17 @@ It is not an ad blocker: adverts without a Skip button play to their end. [How i
 
 Choose a text field on the TV and write on your phone. The words appear while you type. Pasting works too. [More](docs/features/typing.md)
 
+### Apps and HDMI
+
+![The apps of the TV with their icons, and the inputs](docs/images/features/apps.jpg)
+
+All apps of your TV, with the icons the TV gives. One tap opens them. Under **More** you change to HDMI. [More](docs/features/apps-and-inputs.md)
+
 ### Everything else
 
 | | |
 |---|---|
 | [**Video in other apps**](docs/features/video.md) | Play, pause and jump in Netflix, JioHotstar and others, with the arrow keys of the TV |
-| [**Apps**](docs/features/apps-and-inputs.md) | All apps of your TV with their pictures. One tap opens them |
-| [**HDMI and other inputs**](docs/features/apps-and-inputs.md) | Change to the set-top box or the game console |
 | [**Power**](docs/features/power-and-timer.md) | Turn off, or only the screen while the music goes on |
 | [**Sleep timer**](docs/features/power-and-timer.md) | Off after 30 minutes, 1 hour or 2 hours, also with the phones closed |
 | [**PIN**](docs/features/pin.md) | Typed once on each phone. You can change it on the phone |
