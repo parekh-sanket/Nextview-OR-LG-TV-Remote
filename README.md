@@ -10,22 +10,74 @@ Every phone at home becomes a remote for your webOS TV. It opens in the browser 
 
 ![Arrows, video, apps, YouTube and more](docs/images/screens.jpg)
 
-Tap a feature to read everything about it:
+**The best parts**
+
+- ⏭️ **Skips YouTube adverts by itself.** It presses Skip as soon as YouTube allows it, even with every phone closed.
+- 🖱️ **Mouse pad with scrolling.** Your finger moves the pointer on the TV.
+- 🎮 **Button view.** Arrows and OK, like an ordinary remote.
+- ⌨️ **Type on the TV** with the keyboard of your phone.
+- 🔎 **Search YouTube on the phone**, and play it on the TV.
+- 📺 **Runs on the TV itself**, in the background. No computer has to stay on.
+
+### Mouse pad and button view
+
+![The mouse pad and the button view](docs/images/features/remote.jpg)
+
+Change between them with one tap: **Touch**, **Arrows** or **Video**.
+
+- **Mouse pad:** slide to move the pointer, tap to choose. A faster finger moves it further.
+- **Scroll:** slide on the strip at the right, or with two fingers. A quick slide rolls on.
+- **Button view:** up, down, left, right and OK. Hold an arrow to go on.
+- **Always on top:** Back, Home, volume up and down, mute, power.
+
+[More about touch and buttons](docs/features/remote.md)
+
+### YouTube adverts, skipped by themselves
+
+![An advert is skipped as soon as YouTube allows it](docs/images/features/youtube-ads.jpg)
+
+- **Automatic Skip** is on from the start. You do nothing.
+- Two adverts in a row? It skips both, if they have a Skip button.
+- **Silent adverts:** the sound can go off during an advert, and comes back after it.
+- Rather press it yourself? Choose **I press it** under **More**.
+
+It is not an ad blocker: adverts without a Skip button play to their end. [How it knows when to skip](docs/features/youtube-ads.md)
+
+### YouTube on the TV, from your phone
+
+![YouTube: search on the phone, watch on the TV](docs/images/features/youtube.jpg)
+
+- **Search** by typing or speaking, or paste a link. [How](docs/features/youtube-search.md)
+- **Tap a video** to play it on the TV, or **+** to put it in the queue.
+- **Bar to drag**, to any second of the video.
+- **Jump** 10, 20, 30 or 40 seconds, with two quick taps too.
+- **Next, previous and speed**, from 0.75× to 2×. [More](docs/features/youtube-playing.md)
+
+### Type on the TV
+
+![Typing on the TV with the phone](docs/images/features/typing.jpg)
+
+Choose a text field on the TV and write on your phone. The words appear while you type. Pasting works too. [More](docs/features/typing.md)
+
+### Everything else
 
 | | |
 |---|---|
-| [**Touch and arrows**](docs/features/remote.md) | Touchpad with scrolling, or arrows with OK. Back, Home, volume, mute |
-| [**Typing**](docs/features/typing.md) | Write on the TV with the keyboard of the phone |
-| [**Video**](docs/features/video.md) | Jump 10 to 40 seconds, play and pause, in any app |
-| [**YouTube**](docs/features/youtube.md) | [Search](docs/features/youtube-search.md) on the phone, [play](docs/features/youtube-playing.md) on the TV, [skip adverts](docs/features/youtube-ads.md) |
-| [**Apps and inputs**](docs/features/apps-and-inputs.md) | Open any app, or change to HDMI |
-| [**Power and sleep timer**](docs/features/power-and-timer.md) | Off now, off later, or only the screen |
-| [**PIN**](docs/features/pin.md) | Only your family can use it |
-| [**Settings of a phone**](docs/features/phone-settings.md) | Vibration, pointer, scrolling, dark or light |
-| [**Running on the TV**](docs/features/on-the-tv.md) | In the background, without a computer |
-| [**When the Wi-Fi is bad**](docs/features/connection.md) | It never runs on after you let go |
+| [**Video in other apps**](docs/features/video.md) | Play, pause and jump in Netflix, JioHotstar and others, with the arrow keys of the TV |
+| [**Apps**](docs/features/apps-and-inputs.md) | All apps of your TV with their pictures. One tap opens them |
+| [**HDMI and other inputs**](docs/features/apps-and-inputs.md) | Change to the set-top box or the game console |
+| [**Power**](docs/features/power-and-timer.md) | Turn off, or only the screen while the music goes on |
+| [**Sleep timer**](docs/features/power-and-timer.md) | Off after 30 minutes, 1 hour or 2 hours, also with the phones closed |
+| [**PIN**](docs/features/pin.md) | Typed once on each phone. You can change it on the phone |
+| [**Whole family**](docs/features/pin.md) | Many phones at the same time, iPhone and Android |
+| [**Vibration**](docs/features/phone-settings.md) | Feel each press, and small ticks while scrolling |
+| [**Dark and light look**](docs/features/phone-settings.md) | Each phone keeps its own, with pointer speed and scroll direction |
+| [**Opens like an app**](docs/features/phone-settings.md#on-the-home-screen) | With its own icon on the home screen |
+| [**Starts by itself**](docs/features/on-the-tv.md) | With the TV, and again if the TV closes it |
+| [**Extends Developer Mode**](docs/features/on-the-tv.md) | Once a day, so that the app stays on the TV |
+| [**Bad Wi-Fi**](docs/features/connection.md) | Nothing piles up: the TV stops when your finger does |
 
-![YouTube: search on the phone, watch on the TV](docs/images/features/youtube.jpg)
+[All features, one page each](docs/features/README.md)
 
 ## Which TVs
 
