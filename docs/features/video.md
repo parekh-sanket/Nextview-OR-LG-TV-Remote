@@ -2,7 +2,7 @@
 
 ![Video in any app, and in YouTube](../images/features/video.jpg)
 
-[All features](README.md) · [Video in YouTube](youtube-playing.md)
+[Start page](../../README.md) · [All features](README.md) · [Video in YouTube](youtube-playing.md)
 
 ## How to use it
 

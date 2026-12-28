@@ -2,7 +2,7 @@
 
 ![An advert is skipped as soon as YouTube allows it](../images/features/youtube-ads.jpg)
 
-[All features](README.md) · [YouTube](youtube.md) · [Searching](youtube-search.md) · [Playing](youtube-playing.md) · **Adverts**
+[Start page](../../README.md) · [All features](README.md) · [YouTube](youtube.md) · [Searching](youtube-search.md) · [Playing](youtube-playing.md) · **Adverts**
 
 ## What it does
 

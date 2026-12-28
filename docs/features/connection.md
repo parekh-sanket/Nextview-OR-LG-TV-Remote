@@ -1,6 +1,6 @@
 # When the Wi-Fi is bad
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 A remote that acts late is worse than one that does nothing. So the rule is: **nothing piles up**.
 

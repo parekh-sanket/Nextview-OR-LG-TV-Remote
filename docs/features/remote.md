@@ -2,7 +2,7 @@
 
 ![The touchpad and the arrows](../images/features/remote.jpg)
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 ## How to use it
 

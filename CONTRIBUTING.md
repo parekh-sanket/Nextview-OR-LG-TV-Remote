@@ -6,12 +6,14 @@ Thank you for helping. You do not need a TV for most of it.
 
 ```sh
 npm install
-npm run demo     # http://localhost:8090, PIN 1234, with a pretend TV
+npm run demo     # http://localhost:8090 on this computer, PIN 1234, with a pretend TV
 npm test
 npm run test-old # the same tests, without what the old Node on a TV does not have
 ```
 
 You need Node 20 or newer, and `openssl` for the pretend TV (Mac and Linux have it).
+
+The real remote runs on port **8080** (`npm start`), the pretend one on **8090**. [How to set it up](docs/setup/README.md)
 
 ## Where things are
 

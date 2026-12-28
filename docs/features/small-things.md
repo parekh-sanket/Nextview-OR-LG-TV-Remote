@@ -1,6 +1,6 @@
 # Small things that help
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 Little features that you may not notice, and that make the remote pleasant every day.
 

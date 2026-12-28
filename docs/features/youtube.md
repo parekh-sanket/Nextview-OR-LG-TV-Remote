@@ -2,7 +2,7 @@
 
 ![Search on the phone, watch on the TV](../images/features/youtube.jpg)
 
-[All features](README.md) · **YouTube** · [Searching](youtube-search.md) · [Playing](youtube-playing.md) · [Adverts](youtube-ads.md)
+[Start page](../../README.md) · [All features](README.md) · **YouTube** · [Searching](youtube-search.md) · [Playing](youtube-playing.md) · [Adverts](youtube-ads.md)
 
 The remote knows what plays in the YouTube app of the TV, and can control it to the second. This page explains how. The other three pages explain each part.
 

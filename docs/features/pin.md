@@ -2,7 +2,7 @@
 
 ![Typing the PIN, and changing it](../images/features/pin.jpg)
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 ## How to use it
 

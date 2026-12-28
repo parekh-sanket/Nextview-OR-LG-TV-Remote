@@ -2,7 +2,7 @@
 
 ![What you type on the phone appears on the TV](../images/features/typing.jpg)
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 With the TV's own remote, you choose one letter after the other with the arrows. Here you type as in any message, and the words appear on the TV at once.
 

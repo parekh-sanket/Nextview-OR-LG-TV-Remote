@@ -2,7 +2,7 @@
 
 ![The apps of the TV, and its inputs](../images/features/apps.jpg)
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 ## How to use it
 

@@ -2,7 +2,7 @@
 
 ![Video in other apps, and in YouTube](../images/features/video.jpg)
 
-[All features](README.md) · [YouTube](youtube.md) · [Searching](youtube-search.md) · **Playing** · [Adverts](youtube-ads.md)
+[Start page](../../README.md) · [All features](README.md) · [YouTube](youtube.md) · [Searching](youtube-search.md) · **Playing** · [Adverts](youtube-ads.md)
 
 ## How to use it
 

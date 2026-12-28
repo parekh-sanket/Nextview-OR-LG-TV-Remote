@@ -2,7 +2,7 @@
 
 ![Settings, and the light look](../images/features/phone.jpg)
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 Under **More**, **This phone**. Each phone keeps its own, and they are gone if you delete the data of the browser.
 

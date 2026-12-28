@@ -1,8 +1,8 @@
 # Running on the TV
 
-![What the app on the TV shows](../images/tv-screen.jpg)
+![What the app on the TV shows](../images/setup/tv-screen.jpg)
 
-[All features](README.md) · [How to install it](../../README.md#way-1-install-it-on-the-tv)
+[Start page](../../README.md) · [All features](README.md) · [How to install it](../setup/on-the-tv.md)
 
 The TV can run the remote itself. No computer has to be on.
 
@@ -28,7 +28,7 @@ Apps that are not from LG's store need Developer Mode, and it ends after a time:
 
 So the program extends it **once a day** while the TV is on, at the same address of LG as the button **Extend Session Time**. If that fails, it tries again after an hour. **More** shows the days that are left, and warns below 14.
 
-It still ends if the TV is not used for longer than that, or if LG changes this. Then [install it again](../../README.md#way-1-install-it-on-the-tv).
+It still ends if the TV is not used for longer than that, or if LG changes this. Then [install it again](../setup/on-the-tv.md).
 
 Code: `tv-app/lease.js`.
 

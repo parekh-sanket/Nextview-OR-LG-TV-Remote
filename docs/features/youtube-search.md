@@ -2,7 +2,7 @@
 
 ![Search results on the phone, and speaking](../images/features/youtube-search.jpg)
 
-[All features](README.md) · [YouTube](youtube.md) · **Searching** · [Playing](youtube-playing.md) · [Adverts](youtube-ads.md)
+[Start page](../../README.md) · [All features](README.md) · [YouTube](youtube.md) · **Searching** · [Playing](youtube-playing.md) · [Adverts](youtube-ads.md)
 
 ## How to use it
 

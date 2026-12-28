@@ -2,7 +2,7 @@
 
 ![Turning on, and the timer](../images/features/power.jpg)
 
-[All features](README.md)
+[Start page](../../README.md) · [All features](README.md)
 
 ## Off, or only the screen
 
@@ -13,7 +13,7 @@ Tap the power sign at the top left:
 
 ## On
 
-This works only when the remote [runs on a computer](../../README.md#way-2-run-it-on-a-computer). On the TV itself, the program is off together with the TV, so use the TV's own remote.
+This works only when the remote [runs on a computer](../setup/on-a-computer.md). On the TV itself, the program is off together with the TV, so use the TV's own remote.
 
 1. On the TV, allow **Turn on via Wi-Fi** in the settings. The place and the words differ between TVs.
 2. Tap **Turn on** in the remote. It can take 20 seconds.
