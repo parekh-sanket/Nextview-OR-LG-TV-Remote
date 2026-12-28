@@ -1,0 +1,8 @@
+TV Remote for LG and Nextview TVs
+Copyright 2026 Sanket Parekh
+
+public/style.css and public/kosh.js come unchanged from Kosh Management, Copyright 2026 Sanket Parekh, Apache License 2.0.
+
+public/haptics.js uses the idea and parts of ios-haptics, MIT License, Copyright (c) 2025 tijn. The licence is in that file.
+
+The app for the TV contains ws, MIT License. The licence is in tv-app/LICENSE-ws, and in the app as LICENSE-ws.

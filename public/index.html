@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#060607">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TV">
+<title>TV Remote</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start-375x812.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start-390x844.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start-393x852.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start-402x874.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start-430x932.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="start-440x956.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<div id="app">
+  <canvas class="glow" id="glow" aria-hidden="true"></canvas>
+
+  <main class="page tab" id="remote">
+    <header class="top row">
+      <button type="button" class="press frost circle round" id="power" aria-label="Power"></button>
+      <div class="col grow center state" aria-live="polite"><span class="b heading one" id="what">TV</span><span class="small m one" id="more-what"></span></div>
+      <button type="button" class="press frost pill row" id="type" aria-label="Type on the TV"><span class="sign" data-sign="keyboard"></span><span class="b">Type</span><i id="type-dot" hidden></i></button>
+    </header>
+    <section class="keys" id="keys">
+      <button type="button" class="press glass tile key" data-key="BACK" aria-label="Back"><span class="sign" data-sign="back"></span><span class="caption m">Back</span></button>
+      <button type="button" class="press glass tile key" data-key="HOME" aria-label="Home"><span class="sign" data-sign="house"></span><span class="caption m">Home</span></button>
+      <div class="glass tile volume" id="volume">
+        <span class="pour" id="pour" aria-hidden="true"></span>
+        <button type="button" data-volume="down" aria-label="Volume down"><span class="sign" data-sign="minus"></span></button>
+        <button type="button" id="mute" aria-label="Mute"><span class="sign" data-sign="speaker"></span><span class="b heading num" id="level">–</span></button>
+        <button type="button" data-volume="up" aria-label="Volume up"><span class="sign" data-sign="plus"></span></button>
+      </div>
+    </section>
+    <div class="inner pill modes" id="modes" role="group" aria-label="Control with"><button type="button" class="pill grow small" data-mode="pad">Touch</button><button type="button" class="pill grow small" data-mode="arrows">Arrows</button><button type="button" class="pill grow small" data-mode="video">Video</button></div>
+    <button type="button" class="press on pill row" id="go-type" hidden><span class="sign" data-sign="keyboard"></span><span class="b">Type on the TV</span></button>
+    <section class="stage">
+      <div class="glass card pad" id="pad" aria-label="Touchpad">
+        <span class="small m hint" id="hint">Slide to move, tap to choose</span>
+        <span class="spot" id="spot" aria-hidden="true"></span>
+        <div class="strip" id="strip" aria-label="Scroll"><span class="sign" data-sign="up"></span><i></i><span class="sign" data-sign="down"></span></div>
+      </div>
+      <div class="glass card pad arrows" id="arrows" hidden>
+        <div class="ring">
+          <button type="button" class="way up" data-key="UP" data-hold aria-label="Up"><span class="sign" data-sign="up"></span></button>
+          <button type="button" class="way left" data-key="LEFT" data-hold aria-label="Left"><span class="sign" data-sign="left"></span></button>
+          <button type="button" class="way right" data-key="RIGHT" data-hold aria-label="Right"><span class="sign" data-sign="right"></span></button>
+          <button type="button" class="way down" data-key="DOWN" data-hold aria-label="Down"><span class="sign" data-sign="down"></span></button>
+          <button type="button" class="press ok circle b title" data-key="ENTER">OK</button>
+        </div>
+      </div>
+      <div class="glass card pad video" id="video" hidden>
+        <div class="swipe-area" id="swipe" aria-hidden="true"></div>
+        <div class="say"><span class="b two" id="video-name"></span><span class="small m one" id="video-note"></span><span class="jump display b num" id="jump" aria-live="polite"></span></div>
+        <div class="row deck">
+          <button type="button" class="press inner circle skip" id="back" aria-label="Back"><span class="sign" data-sign="rewind"></span><span class="small b num"></span></button>
+          <button type="button" class="press on circle play" id="play" aria-label="Play or pause"></button>
+          <button type="button" class="press inner circle skip" id="ahead" aria-label="Forward"><span class="sign" data-sign="fast"></span><span class="small b num"></span></button>
+        </div>
+        <div class="col time" id="time"><div class="track" id="track" role="slider" aria-label="Place in the video" tabindex="0"><i id="done"></i><b id="knob"></b></div><div class="row small m num"><span class="grow" id="at"></span><span id="length"></span></div></div>
+        <button type="button" class="press inner pill b" id="video-ok" data-key="ENTER" hidden>OK</button>
+        <button type="button" class="press on pill b" id="skip-ad" hidden>Skip ad</button>
+        <div class="picks" id="tube"><button type="button" class="press inner pill" id="previous" aria-label="Previous video"><span class="sign" data-sign="first"></span></button><button type="button" class="press inner pill small b num" id="speed-now" aria-label="Speed"></button><button type="button" class="press inner pill" id="next" aria-label="Next video"><span class="sign" data-sign="last"></span></button></div>
+        <div class="picks" id="steps" aria-label="Seconds"></div>
+      </div>
+      <div class="glass card pad over" id="over" hidden role="status">
+        <span id="over-icon"></span><span class="b title center" id="over-title"></span><span class="m center" id="over-text"></span>
+        <button type="button" class="press pill on b" id="over-do"></button>
+      </div>
+    </section>
+  </main>
+
+  <main class="page tab" id="apps" hidden>
+    <header class="top row"><h1 class="display b grow">Apps</h1></header>
+    <p class="m small edit-note" id="edit-note">Tap one to open it on the TV</p>
+    <div class="scroll body"><div class="all" id="all"></div></div>
+  </main>
+
+  <main class="page tab" id="find" hidden>
+    <header class="top row"><h1 class="display b grow">YouTube</h1></header>
+    <form class="look" id="look-form" action="#"><label class="glass tile field row"><span class="sign m" data-sign="search"></span><input id="q" class="grow" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" maxlength="200" placeholder="Search, or paste a link" aria-label="Search YouTube"><button type="button" class="circle" id="q-clear" aria-label="Clear" hidden><span class="sign m" data-sign="close"></span></button><button type="button" class="press inner circle" id="q-speak" aria-label="Speak"><span class="sign" data-sign="mic"></span></button></label></form>
+    <div class="scroll body col" id="results">
+      <section class="glass card block col" id="key-card" hidden><span class="b heading">Search needs a free Google key</span><span class="small m">Make one once, paste it here, and it works on every phone at home. Without it, results open on the TV.</span><label class="inner tile field row"><input id="key" class="grow" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="100" placeholder="Paste the key" aria-label="Google key"></label><button type="button" class="press on pill b" id="key-save">Save</button><span class="small red" id="key-note" role="alert"></span></section>
+      <button type="button" class="press row old" id="on-tv" hidden><span class="sign m" data-sign="tube"></span><span class="one grow" id="on-tv-text"></span></button>
+      <section class="glass card block col center" id="speak-card" hidden role="status"><span class="sign" id="speak-sign"></span><span class="b heading">Speak now</span><span class="small m">Tap the search box, then the microphone on your keyboard, and say what you want to watch. It searches when you stop.</span></section>
+      <div class="col" id="list" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <main class="page tab" id="more" hidden>
+    <header class="top row"><h1 class="display b grow">More</h1></header>
+    <div class="scroll body col">
+      <span class="m small label">What to show</span>
+      <section class="grid2 inputs" id="inputs"></section>
+      <button type="button" class="press glass card row wide" id="tv-settings"><span class="sign" data-sign="sliders"></span><span class="b grow">TV settings</span><span class="sign m" data-sign="right"></span></button>
+      <span class="m small label">YouTube, for everybody at home</span>
+      <section class="glass card block col">
+        <div class="col pick"><span class="b">Skip ads</span><div class="picks" id="skip-ads"></div><span class="small m">Presses Skip as soon as YouTube shows it</span></div><div class="line"></div>
+        <div class="col pick"><span class="b">Sound during ads</span><div class="picks" id="mute-ads"></div></div><div class="line"></div>
+        <div class="col pick"><span class="b">When you speak, show results</span><div class="picks" id="speak-to"></div><span class="small m">Only for this phone</span></div>
+      </section>
+      <span class="m small label">Switch off by itself</span>
+      <section class="glass card block col"><span class="small m" id="timer-word"></span><div class="picks" id="timers"></div></section>
+      <span class="m small label">PIN, for everybody at home</span>
+      <section class="glass card block col" id="pin-card"><span class="b">Change the PIN</span><span class="small m" id="pin-word"></span><label class="inner tile field row"><input id="new-pin" class="grow num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 digits" aria-label="New PIN"></label><button type="button" class="press on pill b" id="pin-save" disabled>Save</button></section>
+      <p class="small m label" id="lease" hidden></p>
+      <span class="m small label">This phone</span>
+      <section class="glass card block col">
+        <div class="col pick"><span class="b">Vibration</span><div class="picks" id="buzz"></div><span class="small m" id="buzz-note"></span></div><div class="line"></div>
+        <div class="col pick"><span class="b">Pointer speed</span><div class="picks" id="speed"></div></div><div class="line"></div>
+        <div class="col pick"><span class="b">Scrolling</span><div class="picks" id="turn"></div></div><div class="line"></div>
+        <div class="col pick"><span class="b">Look</span><div class="picks" id="look"></div></div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bar row">
+    <div class="frost pill tabs grow" id="tabs">
+      <button type="button" class="pill grow" data-tab="remote"><span class="sign" data-sign="remote"></span><span class="b">Remote</span></button>
+      <button type="button" class="pill grow" data-tab="apps"><span class="sign" data-sign="grid"></span><span class="b">Apps</span></button>
+      <button type="button" class="pill grow" data-tab="find"><span class="sign" data-sign="tube"></span><span class="b">YouTube</span></button>
+      <button type="button" class="pill grow" data-tab="more"><span class="sign" data-sign="lines"></span><span class="b">More</span></button>
+    </div>
+  </nav>
+
+  <div class="fill pop" id="off-pop" hidden>
+    <div class="shade" data-close></div>
+    <div class="sheet small-sheet"><div class="row sheet-top"><h2 class="title b grow">Power</h2><button type="button" class="press inner circle round" data-close aria-label="Close"><span class="sign" data-sign="close"></span></button></div>
+      <div class="col choices">
+        <button type="button" class="press inner tile row choice" id="turn-off"><span class="sign" data-sign="power"></span><span class="b grow">Turn off</span></button>
+        <button type="button" class="press inner tile row choice" id="screen-off"><span class="sign" data-sign="screenoff"></span><span class="col grow"><span class="b">Screen off</span><span class="small m">The sound keeps playing</span></span></button>
+      </div></div>
+  </div>
+
+  <div class="fill pop" id="type-pop" hidden>
+    <div class="shade" data-close></div>
+    <div class="sheet"><div class="row sheet-top"><h2 class="title b grow">Type</h2><button type="button" class="press inner circle round" data-close aria-label="Close"><span class="sign" data-sign="close"></span></button></div>
+      <form class="col typing" id="type-form">
+        <label class="inner tile field row"><input id="words" class="heading grow" type="text" enterkeyhint="go" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="300" placeholder="Tap here to type" aria-label="Text for the TV"></label>
+        <div class="grid3 type-keys"><button type="button" class="press inner tile center" id="erase">Delete</button><button type="button" class="press inner tile center" id="clear">Clear</button><button type="submit" class="press on tile center b">Enter</button></div>
+        <p class="small m" id="type-note"></p>
+      </form></div>
+  </div>
+
+  <div class="fill login" id="login" hidden>
+    <form class="col" id="login-form"><span id="login-icon"></span><h1 class="display b">TV Remote</h1><p class="m center">Type the PIN once on this phone</p>
+      <input id="pin" class="inner tile display num center" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN"><p class="small red center" id="login-note" role="alert"></p></form>
+  </div>
+
+  <div class="note frost pill small" id="note" role="status" hidden></div>
+</div>
+<script src="kosh.js"></script>
+<script src="haptics.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

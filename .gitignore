@@ -1,0 +1,10 @@
+# Private: the PIN, the phones, the Google key and the keys of the TV
+config.json
+config.json.new
+.tv-client-key
+tv-app/.dev/
+tv-app/out/
+*.pem
+
+node_modules/
+.DS_Store

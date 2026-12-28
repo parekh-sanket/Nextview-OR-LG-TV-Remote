@@ -1,0 +1,16 @@
+{
+  "name": "tv-remote-app",
+  "description": "Puts the remote on the TV itself",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "connect": "node connect.js",
+    "build": "node build.js",
+    "put": "node build.js && node put.js",
+    "pack": "node build.js && node pack.js"
+  },
+  "devDependencies": {
+    "@webos-tools/cli": "3.2.6",
+    "esbuild": "^0.25.0"
+  }
+}
