@@ -206,7 +206,7 @@ function slide(box, jump) {
   items.forEach((item, i) => { const by = was.places[i] + moved[i] - places[i]; if (by && item !== on) move(item, [{ transform: `translateX(${by}px)` }, { transform: 'none' }], 200) })
 }
 /** How much room there is for what is in the middle: phones differ, and Chrome takes some for its address bar. */
-new ResizeObserver(([e]) => { const h = e.contentRect.height; e.target.classList.toggle('small', h < 310); e.target.classList.toggle('tiny', h < 250) }).observe(document.querySelector('.stage'))
+new ResizeObserver(([e]) => { const h = e.contentRect.height; if (!h) return; e.target.classList.toggle('roomy', h > 430); e.target.classList.toggle('small', h < 310); e.target.classList.toggle('tiny', h < 250) }).observe(document.querySelector('.stage'))
 const sliders = new ResizeObserver(list => list.forEach(e => slide(e.target, true)))
 /** The logo only covers the time until the page works. Then it leaves at once, and does not wait for the TV. */
 let arrived = false

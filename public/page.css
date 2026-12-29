@@ -121,6 +121,9 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 #app button { white-space: nowrap; } #app :is(.hit, .big) button, #app .hit > .press { white-space: normal; } .picks button { padding: 0 2px; }
 .big .app { overflow: hidden; } .big .app.caption { padding: 4px; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
 @media (max-height: 700px) { .key { gap: 2px; } .key .sign svg { width: 20px; height: 20px; } }
+/* Large phones: larger buttons instead of empty space. */
+@media (min-width: 400px) { .roomy .ring { height: min(calc(100% - 28px), 344px); } }
+.stage.roomy .skip { width: 88px; height: 88px; } .stage.roomy .play { width: 98px; height: 98px; } .stage.roomy .video .picks button { height: 42px; } .stage.roomy .say .two { -webkit-line-clamp: 2; line-clamp: 2; }
 /* No room for the big button: the small one at the top is lit instead. */
 @media (max-height: 560px) { .key .caption { display: none; } #go-type { display: none; } #app #type.wanted { background: var(--ink); color: var(--background); } }
 @media (max-width: 345px) { .inputs .inner.circle { display: none; } .block { padding: 14px 12px; } .picks { gap: 4px; } .picks button { font-size: 12.5px; } .top { gap: 8px; } }
