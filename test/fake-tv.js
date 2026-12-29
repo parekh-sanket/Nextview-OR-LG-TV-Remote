@@ -63,6 +63,8 @@ export class FakeTV {
       if (uri === 'audio/volumeDown') this.change({ volume: Math.max(0, this.volume - 1) })
       if (uri === 'audio/setMute') this.change({ muted: p.mute })
       if (uri === 'system.launcher/launch') this.change({ app: p.id })
+      if (uri === 'audio/setVolume') this.change({ volume: p.volume })
+      if (uri === 'system.launcher/close' && this.app === p.id) this.change({ app: 'com.webos.app.home' })
       if (uri === 'tv/switchInput') this.change({ app: `input.${p.inputId}` })
       if (uri.endsWith('insertText')) this.text += p.text
       if (uri.endsWith('deleteCharacters')) this.text = [...this.text].slice(0, -p.count).join('')

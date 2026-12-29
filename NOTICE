@@ -8,3 +8,5 @@ public/haptics.js uses the idea and parts of ios-haptics, MIT License, Copyright
 The app for the TV contains ws, MIT License. The licence is in tv-app/LICENSE-ws, and in the app as LICENSE-ws.
 
 The pictures of apps in test/icons, and in the pictures of the documentation, are only for the pretend TV. The signs of YouTube, Netflix and others come from Simple Icons (CC0 1.0). The names and signs belong to their owners.
+
+Where sponsor parts are in videos comes, only if somebody switches it on, from SponsorBlock (https://sponsor.ajay.app), whose data is under CC BY-NC-SA 4.0. None of it is in this project.

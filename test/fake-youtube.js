@@ -1,14 +1,20 @@
 // A pretend YouTube, with the same conversation as the real one.
 import http from 'node:http'
+import { createHash } from 'node:crypto'
 const wrap = list => { const t = JSON.stringify(list); return `${t.length}\n${t}` }
 export class FakeYouTube {
-  screen = 'screen1'; token = 'token1'; log = []; streams = new Set(); n = 0; video = { videoId: 'abcdefghij0', currentTime: '100', duration: '600', state: '1' }; tokens = 0; kept = []
+  screen = 'screen1'; token = 'token1'; log = []; streams = new Set(); n = 0; video = { videoId: 'abcdefghij0', currentTime: '100', duration: '600', state: '1' }; tokens = 0; kept = []; sponsors = {}; sponsorAsked = []
   async start() {
     this.server = http.createServer((q, r) => {
       const u = new URL(q.url, 'http://x'), a = u.searchParams; let body = ''
       q.on('data', d => { body += d }); q.on('end', () => {
         const b = new URLSearchParams(body)
         if (u.pathname.endsWith('get_lounge_token_batch')) { this.tokens++; return r.end(JSON.stringify({ screens: [{ screenId: b.get('screen_ids'), loungeToken: this.token }] })) }
+        if (u.pathname.includes('/skipSegments/')) {   // answers for all videos whose scrambled name starts like this
+          const start = u.pathname.split('/').pop(); this.sponsorAsked.push(q.url)
+          const list = Object.entries(this.sponsors).filter(([id]) => createHash('sha256').update(id).digest('hex').startsWith(start)).map(([videoID, parts]) => ({ videoID, segments: parts.map(segment => ({ segment, category: 'sponsor', actionType: 'skip' })) }))
+          r.writeHead(list.length ? 200 : 404, { 'Content-Type': 'application/json' }); return r.end(JSON.stringify(list))
+        }
         if (u.pathname.endsWith('/oembed')) { r.setHeader('Content-Type', 'application/json'); return r.end(JSON.stringify({ title: `Video ${new URL(a.get('url')).searchParams.get('v')}`, author_name: 'Somebody' })) }
         if (u.pathname.includes('/data/')) {
           this.asked = (this.asked ?? 0) + 1; r.setHeader('Content-Type', 'application/json')
@@ -27,7 +33,7 @@ export class FakeYouTube {
         if (what === 'play') this.video.state = '1'
         if (what === 'pause') this.video.state = '2'
         if (what === 'skipAd') this.video.state = '1'
-        if (what === 'setPlaylist') this.video = { videoId: b.get('req0_videoId'), currentTime: '0', duration: '300', state: '1' }
+        if (what === 'setPlaylist') this.video = { videoId: b.get('req0_videoId'), currentTime: this.deaf ? '0' : b.get('req0_currentTime') ?? '0', duration: this.long ?? '300', state: '1' }
         this.say(what === 'getNowPlaying' || what === 'setPlaylist' ? 'nowPlaying' : 'onStateChange', this.video)
       })
     })

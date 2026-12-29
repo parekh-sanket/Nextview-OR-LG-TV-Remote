@@ -46,6 +46,7 @@ Every phone at home becomes a remote for your webOS TV. It opens in the browser,
 | 🔎 **[YouTube search](docs/features/youtube-search.md)** | Find it on the phone by typing or speaking, and play it on the TV |
 | ⏩ **[Video](docs/features/video.md)** | Jump 10 to 40 seconds in any app, and to any second in YouTube |
 | 📺 **[Apps and HDMI](docs/features/apps-and-inputs.md)** | All apps of your TV, one tap away |
+| ⭐ **[For you](docs/features/for-you.md)** | Favourites, videos to go on with, recent apps |
 | 🌙 **[Sleep timer](docs/features/power-and-timer.md)** | Off later, or only the screen while the music plays on |
 
 ![Arrows, video, apps, YouTube and more](docs/images/screens.jpg)

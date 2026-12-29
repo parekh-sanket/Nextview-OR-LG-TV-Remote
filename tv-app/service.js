@@ -8,6 +8,7 @@ import { serve } from '../server.js'
 import { TV } from '../tv.js'
 import { YouTube, youtubeScreen } from '../youtube.js'
 import { Search } from '../search.js'
+import { Sponsor } from '../sponsor.js'
 import { Lease } from './lease.js'
 
 const ID = 'com.tvremote.home', here = __dirname, began = Date.now()
@@ -30,7 +31,7 @@ function start() {
     const save = () => { fs.writeFileSync(`${file}.new`, JSON.stringify(config)); fs.renameSync(`${file}.new`, file) }
     const tv = new TV({ ip: own(), uuid: config.tv.uuid, macs: config.tv.macs, keyFile: path.join(here, 'tv-client-key'), find: async () => own() || null })
     const yt = new YouTube({ screen: () => youtubeScreen(tv.ip) })
-    const server = serve({ tv, yt, search: new Search({ key: config.youtubeKey }), config, save, home: 'tv', about: () => ({ until: lease.until }) })
+    const server = serve({ tv, yt, search: new Search({ key: config.youtubeKey }), sponsor: new Sponsor(), config, save, home: 'tv', about: () => ({ until: lease.until }) })
     const lease = new Lease({ log, changed: () => server.tell() })
     setTimeout(() => lease.check(), 20000); setInterval(() => lease.check(), 600000)
     let was; tv.on('state', s => { if (s.link !== was) log(`TV: ${was = s.link}`) }); tv.on('note', log)

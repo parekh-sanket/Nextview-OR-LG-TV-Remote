@@ -116,10 +116,16 @@
       <section class="glass card block col">
         <div class="col pick"><span class="b">Skip ads</span><div class="picks" id="skip-ads"></div><span class="small m">Presses Skip as soon as YouTube shows it</span></div><div class="line"></div>
         <div class="col pick"><span class="b">Sound during ads</span><div class="picks" id="mute-ads"></div></div><div class="line"></div>
+        <div class="col pick"><span class="b">Sponsor parts in videos</span><div class="picks" id="sponsor"></div><span class="small m">Jumps over them, if people have marked them in SponsorBlock, a free list</span></div><div class="line"></div>
         <div class="col pick"><span class="b">When you speak, show results</span><div class="picks" id="speak-to"></div><span class="small m">Only for this phone</span></div>
       </section>
       <span class="m small label">Switch off by itself</span>
       <section class="glass card block col"><span class="small m" id="timer-word"></span><div class="picks" id="timers"></div></section>
+      <span class="m small label">Quiet at night, for everybody at home</span>
+      <section class="glass card block col">
+        <div class="col pick"><span class="b">Loudest volume</span><div class="picks" id="night-most"></div></div><div class="line"></div>
+        <div class="col pick"><span class="b">Starts at</span><div class="picks" id="night-from"></div><span class="small m">Until 6 AM. Only for this remote, not for the TV’s own</span></div>
+      </section>
       <span class="m small label">PIN, for everybody at home</span>
       <section class="glass card block col" id="pin-card"><span class="b">Change the PIN</span><span class="small m" id="pin-word"></span><label class="inner tile field row"><input id="new-pin" class="grow num" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="4 digits" aria-label="New PIN"></label><button type="button" class="press on pill b" id="pin-save" disabled>Save</button></section>
       <p class="small m label" id="lease" hidden></p>
@@ -135,11 +141,22 @@
     </div>
   </main>
 
+  <main class="page tab" id="saved" hidden>
+    <header class="top row"><h1 class="display b grow">For you</h1></header>
+    <div class="scroll body col" id="shelf">
+      <div class="col part" id="now-part"><span class="m small label">On the TV now</span><div class="col" id="now-list"></div></div>
+      <div class="col part"><span class="m small label">Favourites</span><div class="all" id="fav-apps"></div><div class="col" id="fav-videos"></div></div>
+      <div class="col part" id="go-part"><span class="m small label">Continue watching</span><div class="col" id="go-list"></div></div>
+      <div class="col part" id="last-part"><span class="m small label">Recent apps</span><div class="col" id="last-list"></div></div>
+    </div>
+  </main>
+
   <nav class="bar row">
     <div class="frost pill tabs grow" id="tabs"><span class="slider" aria-hidden="true"></span>
       <button type="button" class="pill grow" data-tab="remote"><span class="sign" data-sign="remote"></span><span class="b">Remote</span></button>
       <button type="button" class="pill grow" data-tab="apps"><span class="sign" data-sign="grid"></span><span class="b">Apps</span></button>
       <button type="button" class="pill grow" data-tab="find"><span class="sign" data-sign="tube"></span><span class="b">YouTube</span></button>
+      <button type="button" class="pill grow" data-tab="saved"><span class="sign" data-sign="star"></span><span class="b">For you</span></button>
       <button type="button" class="pill grow" data-tab="more"><span class="sign" data-sign="lines"></span><span class="b">More</span></button>
     </div>
   </nav>
@@ -161,6 +178,12 @@
         <div class="grid3 type-keys"><button type="button" class="press inner tile center" id="erase">Delete</button><button type="button" class="press inner tile center" id="clear">Clear</button><button type="submit" class="press on tile center b">Enter</button></div>
         <p class="small m" id="type-note"></p>
       </form></div>
+  </div>
+
+  <div class="fill pop" id="pick-pop" hidden>
+    <div class="shade" data-close></div>
+    <div class="sheet"><div class="row sheet-top"><h2 class="title b grow">Favourite apps</h2><button type="button" class="press inner circle round" data-close aria-label="Close"><span class="sign" data-sign="close"></span></button></div>
+      <div class="scroll body"><div class="all" id="pick-apps"></div></div></div>
   </div>
 
   <div class="fill login" id="login" hidden>

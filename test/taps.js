@@ -56,7 +56,20 @@ for (const [w, h] of sizes) {
   await page.tap('[data-tab=apps]'); await wait(500); await reaches('open an app', () => page.locator('#all button').nth(1).tap())
   await page.tap('[data-tab=find]'); await page.fill('#q', 'quiet'); await shows('search on the TV', tap('#on-tv'), () => mine.mode === 'arrows')
   await page.tap('[data-tab=more]'); await wait(400); await reaches('HDMI', () => page.locator('#inputs button').nth(1).tap())
-  for (const id of ['skip-ads', 'mute-ads', 'speak-to', 'timers', 'speed', 'turn', 'look', 'motion', ...safari ? [] : ['full']]) {   // an iPhone has no full screen
+  await page.tap('[data-tab=remote]'); await wait(400); await page.evaluate(() => send({ k: 'app', id: 'netflix' })); await wait(200); await playVideo(all.home, page)
+  await shows('open For you', tap('[data-tab=saved]'), () => !document.getElementById('saved').hidden && !!document.querySelector('#last-list .hit')); await wait(500)
+  await shows('star for a video', tap('#now-list .star'), () => !!document.querySelector('#fav-videos .star'))
+  await shows('choose favourite apps', tap('.more-apps'), () => !document.getElementById('pick-pop').hidden); await wait(500)
+  await shows('a favourite app', tap('#pick-apps button:nth-child(2)'), () => document.querySelector('#pick-apps button:nth-child(2)').getAttribute('aria-pressed') === 'true')
+  await page.tap('#pick-pop .round'); await wait(400)
+  await reaches('close a recent app', () => page.locator('#last-list .add').last().tap()); await wait(300)
+  await reaches('play a favourite video', tap('#fav-videos .press')); await wait(500)
+  box.change({ app: 'netflix' }); await wait(900); await page.tap('[data-tab=saved]'); await wait(500)
+  await shows('the video to go on with is there', async () => {}, () => !!document.querySelector('#go-list .hit'))
+  await reaches('go on with a video', tap('#go-list .press')); await wait(500); await page.tap('[data-tab=saved]'); await wait(500)
+  await shows('take a favourite away', () => page.locator('#fav-videos .star').first().tap(), () => !document.querySelector('#fav-videos .star'))
+  await reaches('open a favourite app', tap('#fav-apps button')); await wait(500); await page.tap('[data-tab=more]'); await wait(400)
+  for (const id of ['sponsor', 'night-from', 'night-most', 'skip-ads', 'mute-ads', 'speak-to', 'timers', 'speed', 'turn', 'look', 'motion', ...safari ? [] : ['full']]) {   // an iPhone has no full screen
     for (let i = await page.locator(`#${id} button`).count(); i >= 1; i--) await shows(`${id}, choice ${i}`, () => page.locator(`#${id} button`).nth(i - 1).tap(), ([id, i]) => document.querySelector(`#${id} button:nth-child(${i})`).classList.contains('on'), [id, i])
   }
   await page.evaluate(() => tab('remote')); await page.tap('#power'); await wait(500)

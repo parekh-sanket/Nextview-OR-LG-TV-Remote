@@ -13,6 +13,7 @@ One page for each. It says how to use it, how it works inside, its limits, and w
 | [Mouse pad, arrows, buttons and volume](remote.md) | The first page of the remote |
 | [Typing](typing.md) | The keyboard of the phone writes on the TV |
 | [Apps and HDMI](apps-and-inputs.md) | Open an app, or change the input |
+| [For you](for-you.md) | Favourites, continue watching, recent apps, quiet at night |
 | [Power and sleep timer](power-and-timer.md) | On, off, later, or only the screen |
 
 ### ▶️ Watching

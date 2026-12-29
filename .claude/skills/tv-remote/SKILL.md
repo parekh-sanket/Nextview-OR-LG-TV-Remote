@@ -33,6 +33,8 @@ You do not need a TV. The pretend TV (`test/fake-tv.js`) and the pretend YouTube
 | What a press does, PIN, sleep timer, sending the page | `server.js`, in `act` |
 | Video position, jumping, skipping adverts | `youtube.js` |
 | Searching videos | `search.js` |
+| Favourites, continue watching, recent apps, quiet at night | `shelf.js` |
+| Sponsor parts in videos | `sponsor.js` |
 | The page on the phone | `public/index.html`, `public/page.js`, `public/page.css` |
 | Message for phones that are too old | `public/old.js` (only words from before 2015) |
 | The app on the TV | `tv-app/` |

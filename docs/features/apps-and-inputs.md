@@ -20,7 +20,7 @@ Code: `refresh()`, `open()`, `input()` and `icon()` in `tv.js`.
 
 ## Limits
 
-- Apps can only be opened, not installed or removed.
+- Apps can be opened, and closed under [For you](for-you.md), but not installed or removed.
 - An app opens at its own first page. Only YouTube can open a certain video.
 
 ## If it does not work

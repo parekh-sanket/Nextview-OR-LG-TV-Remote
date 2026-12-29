@@ -54,7 +54,7 @@ export class YouTube extends EventEmitter {
     if (!v?.duration) return v?.ad ? { time: 0, duration: 0, playing: false, ad: true, skip: v.skip, id: v.id ?? '' } : null   // an ad before the video
     // On its way to another place: that place counts, not the old one the TV may still report.
     if (this.aim?.sent && Date.now() - this.aim.sent > 2500) this.aim = null
-    const from = this.aim ?? v, time = v.playing ? from.time + (Date.now() - from.at) / 1000 : from.time
+    const from = this.aim ?? v, time = v.playing ? from.time + (Date.now() - from.at) / 1000 * this.speed : from.time
     return { time: Math.min(Math.max(time, 0), v.duration), duration: v.duration, playing: v.playing, ad: v.ad, skip: v.skip, id: v.id ?? '' }
   }
   async run() {
@@ -114,7 +114,7 @@ export class YouTube extends EventEmitter {
       // Over, or skipped. Ask where the video itself is.
       if (this.video) this.show({ ...this.video, ad: false, skip: false, at: Date.now() })
       this.tell('getNowPlaying').catch(() => {})
-    } else if (name === 'onPlaybackSpeedChanged' && d) { this.speed = num(d.playbackSpeed) || 1; this.emit('video')
+    } else if (name === 'onPlaybackSpeedChanged' && d) { this.pace(num(d.playbackSpeed) || 1)
     } else if ((name === 'adPlaying' || name === 'onAdStateChange') && d) this.show({ ...this.video ?? { time: 0, duration: num(d.duration) }, ad: true, skip: String(d.isSkipEnabled) === 'true', playing: false, at: Date.now() }), this.autoSkip()
   }
   tell(what, more = {}) {
@@ -147,11 +147,13 @@ export class YouTube extends EventEmitter {
     if (rest > 0) { this.later = setTimeout(() => this.autoSkip(), rest); this.later.unref?.(); return }   // a second ad right after the first
     this.skipped = Date.now(); this.skipAd().catch(() => {})
   }
-  async watch(id) { this.aim = null; this.forget(); await this.tell('setPlaylist', { videoId: id }) }
+  async watch(id, time = 0) { this.aim = null; this.forget(); await this.tell('setPlaylist', { videoId: id, ...time && { currentTime: time } }) }
   queue(id) { return this.tell('addVideo', { videoId: id }) }
   next() { this.aim = null; this.forget(); return this.tell('next') }
   previous() { this.aim = null; this.forget(); return this.tell('previous') }
-  async setSpeed(to) { await this.tell('setPlaybackSpeed', { playbackSpeed: to }); this.speed = to; this.emit('video') }
+  async setSpeed(to) { await this.tell('setPlaybackSpeed', { playbackSpeed: to }); this.pace(to) }
+  /** From here on at another speed: the time until now was at the old one. */
+  pace(to) { const v = this.now(); if (v?.duration && to !== this.speed) this.video = { ...this.video, time: v.time, at: Date.now() }; this.speed = to; this.emit('video') }
   skipAd() { return this.tell('skipAd') }
 }
 

@@ -23,7 +23,16 @@ const pages = {
   'no TV': () => { tv = { ...tv, typing: false }; mine.home = 'tv'; const was = [ready, lostAt]; ready = false; lostAt = 0; showState(); [ready, lostAt] = was },
   apps: () => { showState(); tab('apps') },
   youtube: () => { tab('find'); $('q').value = 'quiet'; tv.canSearch = true; asked = 'quiet'; found({ q: 'quiet', list: Array.from({ length: 8 }, (_, i) => ({ id: `video00000${i}`, title: `One hour of soft piano music for a very quiet evening at home ${i}`, by: 'Evening Music Channel', length: 3610 })) }) },
-  more: () => tab('more')
+  more: () => tab('more'),
+  'more, below': () => $('night-most').scrollIntoView({ block: 'center' }),
+  'for you': () => {
+    const v = (i, time) => ({ id: `video00000${i}`, title: `One hour of soft piano music for a very quiet evening at home ${i}`, by: 'Evening Music Channel', time, duration: 36000 })
+    really = send; send = () => {}   // the lists of the pretend TV are empty, and must not come back over these
+    tv = { ...tv, youtube: true, most: 15 }; shelf = { apps: apps.slice(-3).map(a => a.id), videos: [v(1)], watched: [v(2, 30000), v(3, 40)], recent: apps.slice(-3).map(a => a.id) }; tab('saved'); showShelf(); if (document.querySelectorAll('#saved .hit').length < 6) throw new Error('the lists are not there')
+  },
+  'for you, below': () => { $('shelf').scrollTop = 1e5 },
+  'favourite apps': () => { open('pick-pop'); showShelf() },
+  closed: () => { clearTimeout($('pick-pop').ending); $('pick-pop').hidden = true; veil(); send = really; tv = { ...tv, most: null } }
 }
 
 /** Runs in the page. Says what does not fit. */
@@ -89,7 +98,7 @@ if (pictures) {
   mkdirSync(pictures, { recursive: true })
   for (const [w, h] of wide ? [[740, 360], [1000, 800]] : [[280, 600], [320, 450], [344, 760], [360, 660], [412, 771], [440, 956]]) {
     await page.setViewportSize({ width: w, height: h })
-    for (const [name, show] of Object.entries(pages)) { await page.evaluate(show); await wait(250); await page.screenshot({ path: join(pictures, `${safari ? 'safari' : 'chrome'}-${w}x${h}-${name.replace(' ', '-')}.png`) }) }
+    for (const [name, show] of Object.entries(pages)) { await page.evaluate(show); await wait(250); await page.screenshot({ path: join(pictures, `${safari ? 'safari' : 'chrome'}-${w}x${h}-${name.replace(/\W+/g, '-')}.png`) }) }
   }
 }
 console.log(`${sizes.length} sizes, ${looked} pages, ${bad.size ? `${bad.size} problems:` : 'no problems'}${errors.length ? `, errors: ${errors.join('; ')}` : ''}`)

@@ -24,6 +24,8 @@ The real remote runs on port **8080** (`npm start`), the pretend one on **8090**
 | `tv.js` | The link to the TV |
 | `server.js` | The page, the PIN, the sleep timer, and what each press does |
 | `youtube.js` | Where the video is, jumping in it, skipping adverts |
+| `shelf.js` | Favourites, videos to go on with, recent apps, and the volume at night |
+| `sponsor.js` | Where sponsor parts are in a video |
 | `search.js` | Names of videos, and searching. It asks for results for India (`regionCode`) |
 | `setup.js` | The first start: finds the TV |
 | `public/` | What the phones show. `style.css` and `kosh.js` come from [Kosh Management](https://github.com/parekh-sanket/kosh-management): please do not change them here |

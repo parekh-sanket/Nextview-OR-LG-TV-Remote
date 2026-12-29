@@ -26,6 +26,7 @@ const drawn = { ...signs,
   first: 'M 18.5 5.5 L 9 12 L 18.5 18.5 Z M 5.5 5.5 L 5.5 18.5', last: 'M 5.5 5.5 L 15 12 L 5.5 18.5 Z M 18.5 5.5 L 18.5 18.5',
   mic: 'R 9 3 6 11 3 M 5.5 11.5 C 5.5 20 18.5 20 18.5 11.5 M 12 18 L 12 21',
   tube: 'R 2.8 5.5 18.4 13 4 M 10.2 9 L 15 12 L 10.2 15 Z',
+  star: 'M 12 3.8 L 14.5 9.1 L 20.3 9.8 L 16 13.8 L 17.1 19.6 L 12 16.7 L 6.9 19.6 L 8 13.8 L 3.7 9.8 L 9.5 9.1 Z',
   touch: 'R 3.5 4.5 17 15 3.5 O 12 12 2.6', tick: 'M 5.5 12.5 L 10.2 17 L 18.5 7.5' }
 const sign = (name, size = 22) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${path(drawn[name])}" fill="none" stroke="currentColor" stroke-width="${1.6 * 24 / size}" stroke-linecap="round" stroke-linejoin="round"/></svg>`
 all('[data-sign]').forEach(s => { s.innerHTML = sign(s.dataset.sign) })
@@ -133,13 +134,14 @@ function line() {
     const m = JSON.parse(e.data)
     if (m.k === 'state') {
       if (!ready) {
-        ready = true; tries = 0
+        ready = true; tries = 0; me.send('{"k":"shelf"}')
         held.filter(h => Date.now() - h.at < 1500).forEach(h => me.send(h.text)); held = []
       }
       const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState(); renew(m.version)
     } else if (m.k === 'lists') { apps = m.apps; inputs = m.inputs; showLists(); if (apps.length) try { localStorage.lists = JSON.stringify({ apps, inputs }) } catch { /* private window */ } }
     else if (m.k === 'ok') ahead = Math.max(0, ahead - 1)
     else if (m.k === 'found') found(m)
+    else if (m.k === 'shelf') { const { k, ...rest } = m; shelf = rest; showShelf() }
     else if (m.k === 'keyed') keyed(m)
     else if (m.k === 'pinned') { $('new-pin').value = ''; $('pin-save').disabled = true; $('new-pin').blur(); note('The PIN is changed') }
     else if (m.k === 'note') note(m.text)
@@ -255,10 +257,13 @@ function showState() {
   picks('timers', [['Off', 0], ['30 min', 30], ['1 hr', 60], ['2 hr', 120]], tv.timer ? timerPick : 0, v => { timerPick = v; send({ k: 'timer', min: v }) })
   all('#inputs button').forEach(b => b.classList.toggle('lit', on && b.dataset.app === tv.app))
   const both = (id, name, words, now) => picks(id, words, now, v => { tv[name] = v; send({ k: 'set', name, on: v }); showState() })
-  both('skip-ads', 'skipAds', [['By itself', true], ['I press it', false]], tv.skipAds !== false); both('mute-ads', 'muteAds', [['On', false], ['Off', true]], !!tv.muteAds)
+  both('skip-ads', 'skipAds', [['By itself', true], ['I press it', false]], tv.skipAds !== false); both('mute-ads', 'muteAds', [['On', false], ['Off', true]], !!tv.muteAds); both('sponsor', 'sponsor', [['Watch them', false], ['Skip them', true]], !!tv.sponsor)
+  const night = more => { tv.night = { most: 0, from: 22, ...tv.night, ...more }; send({ k: 'night', ...tv.night, zone: -new Date().getTimezoneOffset() }); showState() }
+  picks('night-most', [['Off', 0], ['10', 10], ['15', 15], ['20', 20], ['30', 30]], tv.night?.most ?? 0, most => night({ most }))
+  picks('night-from', [['9 PM', 21], ['10 PM', 22], ['11 PM', 23]], tv.night?.from ?? 22, from => night({ from }))
   picks('speak-to', [['On the TV', 'tv'], ['On the phone', 'phone']], mine.speakTo, v => { mine.speakTo = v; keep(); showState() })
   const can = `${ready}${tv.canSearch}`; if (can !== couldSearch) { couldSearch = can; showFind() }
-  showVolume()
+  showVolume(); showShelf()
 }
 let couldSearch, timerPick = -1
 $('over-do').onclick = () => {
@@ -382,7 +387,7 @@ pad.addEventListener('wheel', e => { e.preventDefault(); scrolled(-e.deltaY * .4
 // Video: in YouTube to the second, with a bar to drag. Elsewhere with the arrow keys, about 10 seconds each.
 let video = null, videoAt = 0, dragging = null, jumped = 0, jumpEnd, playGuess = null, playEnd, shownPlay
 const stamp = s => { s = Math.max(0, Math.floor(s)); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = String(s % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${x}` : `${m}:${x}` }
-const place0 = () => video ? Math.min(video.time + (video.playing ? (performance.now() - videoAt) / 1000 : 0), video.duration) : 0
+const place0 = () => video ? Math.min(video.time + (video.playing ? (performance.now() - videoAt) / 1000 * (tv.speed ?? 1) : 0), video.duration) : 0
 const playing = () => playGuess ?? (video ? video.playing : tv.playing) ?? true
 function showVideo(on) {
   if ($('video').hidden === on) $('video').hidden = !on
@@ -552,6 +557,7 @@ function showLists() {
   const now = JSON.stringify([apps, inputs])
   if (now === drawnApps) return
   drawnApps = now
+  shelfWas = ''
   $('all').replaceChildren(...apps.map(a => {
     const b = document.createElement('button'), pic = face(a), name = document.createElement('span')
     b.type = 'button'; b.className = 'press big'; name.className = 'caption one'; name.textContent = a.title; b.append(pic, name)
@@ -603,6 +609,7 @@ function tab(name) {
   root.style.setProperty('--from', `${Math.sign(now - was) * 34}px`)
   pages.forEach(t => { t.hidden = t.id !== name })
   all('[data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current') }); slide($('tabs'))
+  if (name === 'saved') { send({ k: 'shelf' }, false); showShelf() }
   if (name === 'find') showFind(); else if (name !== 'remote') send({ k: 'refresh' }, false)
 }
 all('[data-tab]').forEach(b => { b.setAttribute('aria-label', b.lastElementChild.textContent); b.onclick = () => { root.classList.add('moved'); tab(b.dataset.tab) } })
@@ -618,6 +625,46 @@ $('power').onclick = () => { if (ready && tv.link === 'on') open('off-pop'); els
 $('turn-off').onclick = () => { send({ k: 'power', on: false }); shut('off-pop'); note('Turning off') }
 $('tv-settings').onclick = () => { if (!live()) return; send({ k: 'button', n: 'MENU' }); note('Look at the TV') }
 $('screen-off').onclick = () => { send({ k: 'screen', on: false }); shut('off-pop') }
+
+// For you: favourites, videos to go on with, and the apps used last
+let shelf = { apps: [], videos: [], watched: [], recent: [] }, shelfWas
+const make = (kind, name, text) => { const el = document.createElement(kind); el.className = name; if (kind === 'button') el.type = 'button'; if (text !== undefined) el.textContent = text; return el }
+const small = (name, label, act, lit) => { const b = make('button', `press inner circle add${lit === undefined ? '' : ` star${lit ? ' kept' : ''}`}`); b.innerHTML = sign(name, 18); b.setAttribute('aria-label', label); if (lit !== undefined) b.setAttribute('aria-pressed', lit); b.onclick = act; return b }
+const starred = id => shelf.videos.some(v => v.id === id)
+function fav(what, on) { if (!ready) return void note('No connection'); send({ k: 'fav', ...what, on }) }
+/** A video: the picture, its name, and one small button. */
+function film(v, act, button) {
+  const el = make('div', 'hit'), t = make('span', 'thumb'), w = make('span', 'col grow'), i = new Image()
+  Object.assign(i, { alt: '', loading: 'lazy', draggable: false, src: `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`, onerror: () => i.remove() }); t.append(i)
+  if (v.time) { const far = make('span', 'far'); far.style.setProperty('--far', `${v.time / v.duration * 100}%`); t.append(far) }
+  w.append(make('span', 'small b two', v.title || 'A video'), make('span', 'caption m one', v.note ?? v.by))
+  const b = make(act ? 'button' : 'div', 'press'); b.append(t, w); if (act) b.onclick = act
+  el.append(b, button); return el
+}
+function watchOn(m) { if (!live()) return; send(m); mine.mode = 'video'; keep(); tab('remote'); showState(); note('Playing on the TV') }
+const appTile = (a, act) => { const b = make('button', 'press big'); b.append(face(a), make('span', 'caption one', a.title)); b.onclick = act; return b }
+/** Drawn only while it is open, and only if something is different: a picture must not flicker, and a button must not go away under the finger. */
+function showShelf() {
+  if ($('saved').hidden) { shelfWas = ''; return }
+  const known = ids => ids.map(id => apps.find(a => a.id === id)).filter(Boolean), now = tv.youtube && video?.id && !video.ad ? { id: video.id, title: video.title, by: video.by } : null
+  const go = shelf.watched.filter(v => v.id !== now?.id), last = known(shelf.recent)
+  const is = JSON.stringify([shelf.apps, shelf.videos, go, last, now, apps.length]); if (is === shelfWas) return
+  shelfWas = is
+  $('now-part').hidden = !now; $('go-part').hidden = !go.length; $('last-part').hidden = !last.length
+  $('now-list').replaceChildren(...now ? [film(now, null, small('star', starred(now.id) ? 'Take away from the favourites' : 'Add to the favourites', () => fav({ video: now.id }, !starred(now.id)), starred(now.id)))] : [])
+  const more = make('button', 'press big more-apps'), plus = make('span', 'app inner tile'); plus.innerHTML = sign('plus', 24); more.append(plus, make('span', 'caption one', 'Choose')); more.onclick = () => { open('pick-pop'); showShelf() }
+  $('fav-apps').replaceChildren(...known(shelf.apps).map(a => appTile(a, () => { if (!live()) return; openApp(a) })), more)
+  const videos = shelf.videos.map(v => film(v, () => watchOn({ k: 'watch', id: v.id }), small('star', `Take away from the favourites: ${v.title}`, () => fav({ video: v.id }, false), true)))
+  const hint = make('p', 'small m', 'To keep a video here, play it on the TV and tap its star.'); hint.id = 'part-hint'
+  $('fav-videos').replaceChildren(...videos.length ? videos : [hint])
+  $('go-list').replaceChildren(...go.map(v => film({ ...v, note: `${stamp(v.time)} of ${stamp(v.duration)}` }, () => watchOn({ k: 'resume', id: v.id }), small('close', `Take away: ${v.title}`, () => ready ? send({ k: 'forget', id: v.id }) : note('No connection')))))
+  $('last-list').replaceChildren(...last.map(a => {
+    const el = make('div', 'hit last'), b = make('button', 'press'); b.append(face(a), make('span', 'b one grow', a.title))
+    b.onclick = () => { if (!live()) return; openApp(a) }
+    el.append(b, small('close', `Close ${a.title}`, () => live() && send({ k: 'close', id: a.id }))); return el
+  }))
+  $('pick-apps').replaceChildren(...apps.map(a => { const on = shelf.apps.includes(a.id), b = appTile(a, () => fav({ app: a.id }, !on)), mark = make('span', 'mark circle'); mark.innerHTML = sign('tick', 14); b.append(mark); b.setAttribute('aria-pressed', on); return b }))
+}
 
 // Typing: only what changed goes to the TV, so correcting a word works too.
 const words = $('words')

@@ -214,8 +214,14 @@ export class TV extends EventEmitter {
     this.volumes++
     return this.order = this.order.catch(() => {}).then(() => this.request(up ? 'audio/volumeUp' : 'audio/volumeDown')).finally(() => { this.volumes-- })
   }
+  /** Straight to a number. While the TV is busy only the newest one counts. */
+  level(to) {
+    this.wish = to
+    return this.setting ??= (async () => { while (this.wish !== undefined) { const v = this.wish; this.wish = undefined; await this.request('audio/setVolume', { volume: v }) } })().finally(() => { this.setting = null; this.wish = undefined })
+  }
   mute(on) { return this.request('audio/setMute', { mute: on }) }
   open(id) { return this.request('system.launcher/launch', { id }) }
+  close(id) { return this.request('system.launcher/close', { id }) }
   input(id) { return this.request('tv/switchInput', { inputId: id }) }
 
   /** What changed in the text field: take away the last letters, then add new ones, in order. */

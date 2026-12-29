@@ -9,13 +9,15 @@
 - **Skip adverts** (on from the start). As soon as YouTube shows its own **Skip** button, the remote presses it for you.
 - **Sound during ads** (stays on from the start). Choose **Off**, and the TV is silent while an advert plays. The sound comes back after it.
 
-Both are under **More**, count for everybody at home, and work **without any phone open**, as long as the program runs.
+- **Sponsor parts in videos** (off from the start). Choose **Skip them**, and the remote jumps over the part where somebody in the video advertises something.
+
+All are under **More**, count for everybody at home, and work **without any phone open**, as long as the program runs.
 
 ## What it does not do
 
 It is **not an ad blocker**. Adverts still start. Those without a Skip button, or the first seconds before Skip appears, play to their end. Silence helps there. For no adverts at all there is YouTube Premium.
 
-It works only in the YouTube app, not in other apps, and not for words of a sponsor inside a video.
+It works only in the YouTube app, not in other apps.
 
 ## How it knows
 
@@ -41,9 +43,19 @@ It does not look at the picture and does not listen to the sound. It reads two m
 
 Code: `event()` and `autoSkip()` in `youtube.js`, `sound()` in `server.js`.
 
+## Sponsor parts
+
+Where they are comes from [SponsorBlock](https://sponsor.ajay.app), a free list that people fill in. A video nobody has marked is played as it is, and new or little-known videos often are not marked.
+
+- **What goes out:** the first 4 letters of a scrambled name of the video. The answer has many videos, and the remote picks the right one. So SponsorBlock does not learn which one you watch, only the internet address of your home. Nothing is asked while this is off.
+- Each part is skipped once. Go back into it, and it plays.
+- If the list does not answer, the video simply plays.
+
+Code: `sponsor.js`, and `follow()` in `server.js`. The data of SponsorBlock is under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/): for use at home, not for selling.
+
 ## How sure is it?
 
-The tests with a pretend YouTube cover single adverts, two in a row, adverts before the video, and lines that drop. On the real TV, the line to YouTube works, but nobody has written down a real advert being skipped yet. Please [tell us](../../../../issues/new/choose) what you see.
+The tests with a pretend YouTube cover single adverts, two in a row, adverts before the video, and lines that drop. Sponsor parts are tested the same way. On the real TV, the line to YouTube works, but nobody has written down a real advert being skipped yet. Please [tell us](../../../../issues/new/choose) what you see.
 
 ## If it does not work
 

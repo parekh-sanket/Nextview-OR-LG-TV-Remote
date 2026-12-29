@@ -9,6 +9,8 @@ import { WebSocketServer } from 'ws'
 import { TV, homeNets } from './tv.js'
 import { YouTube, youtubeScreen } from './youtube.js'
 import { Search, isVideo } from './search.js'
+import { Shelf, quiet } from './shelf.js'
+import { Sponsor } from './sponsor.js'
 import { chooseTV, firstPin, newConfig } from './setup.js'
 
 const at = name => fileURLToPath(new URL(name, import.meta.url))
@@ -41,7 +43,7 @@ export function forOlder(text) {
   return text.replace(/\b(font-size: |font: \d+ )([\d.]+px)(?=[;/ }])/g, '$1calc($2 * var(--text, 1))')
 }
 /** `home`: where this runs. 'tv' when it is the app on the TV itself. */
-export function serve({ tv, yt, search, config, save: write = () => {}, now = Date.now, home = 'computer', about = () => ({}) }) {
+export function serve({ tv, yt, search, sponsor, config, save: write = () => {}, now = Date.now, home = 'computer', about = () => ({}) }) {
   // A full disk must not stop the remote.
   const save = () => { try { write() } catch (e) { console.error(`Could not save: ${e.message}`) } }
   const ours = []                               // our own scripts, the only ones that may run in the page
@@ -134,11 +136,14 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
   const beat = setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue } ws.alive = false; ws.ping() } }, 15000)
 
   const onYouTube = () => tv.state.link === 'on' && /youtube/i.test(tv.state.app)
-  const state = () => ({ k: 'state', version, home, ...about(), ...tv.state, timer, youtube: onYouTube(), video: seen(), speed: yt?.speed ?? 1, skipAds: config.skipAds !== false, muteAds: !!config.muteAds, canSearch: !!search?.key, firstPin: config.pin === firstPin })
+  const state = () => ({ k: 'state', version, home, ...about(), ...tv.state, timer, youtube: onYouTube(), video: seen(), speed: yt?.speed ?? 1, skipAds: config.skipAds !== false, muteAds: !!config.muteAds, sponsor: !!config.sponsor, most: most(), night: { most: config.night?.most ?? 0, from: config.night?.from ?? 22 }, canSearch: !!search?.key, firstPin: config.pin === firstPin })
+  const most = () => quiet(config.night, now())
+  const shelf = new Shelf({ kept: config.shelf, now, save: () => { config.shelf = shelf.all; save() }, tell: () => tell(onShelf()) }), onShelf = () => ({ k: 'shelf', ...shelf.all })
+  const opened = () => { const id = tv.state.app; if (id && tv.apps.length && tv.state.link === 'on') shelf.opened(id, id !== 'com.tvremote.home' && tv.apps.some(a => a.id === id) && !tv.inputs.some(i => i.app === id)) }
   let named = { id: '' }
   const seen = () => { const v = onYouTube() ? yt?.now() : null; return v ? { ...v, title: named.id === v.id ? named.title : '', by: named.id === v.id ? named.by : '' } : null }
   // For skipping ads it also listens when no phone is looking.
-  const watch = () => { if (yt) { yt.skipAds = config.skipAds !== false; yt.want(onYouTube() && (wss.clients.size > 0 || yt.skipAds || !!config.muteAds)) } }
+  const watch = () => { if (yt) { yt.skipAds = config.skipAds !== false; yt.want(onYouTube() && (wss.clients.size > 0 || yt.skipAds || !!config.muteAds || !!config.sponsor)) } }
   // The sound goes off for an ad, and comes back only if it was this that took it away. Written down, so that it
   // comes back after the TV was off, the line was gone, or this program stopped in the middle.
   let hushing = false, told = { on: false, at: 0 }
@@ -155,6 +160,23 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
     } catch { if (to) { delete config.hushed; save() } } finally { hushing = false }
     setTimeout(sound, 50).unref()   // it may have changed meanwhile
   }
+  // A video goes on where it was left. YouTube may begin it at the start all the same: then it is moved there, once.
+  let resume = null
+  function goOn() {
+    const v = yt?.now()
+    if (!resume || !v?.duration || v.ad || v.id !== resume.id) { if (resume && now() > resume.until) resume = null; return }
+    const { time } = resume; resume = null
+    if (v.time < time - 15) yt.seek(time).catch(() => {})
+  }
+  function follow() {
+    if (!yt) return
+    goOn()
+    const v = seen()
+    if (!resume) shelf.watching(v)
+    if (!v || !sponsor || !config.sponsor || resume || !yt.linked) return
+    const to = sponsor.over(v)
+    if (to) yt.seek(to).then(() => tell({ k: 'note', text: 'Skipped a sponsor part' }), () => {})
+  }
   function onVideo() {
     const v = yt.video, id = v?.id
     if (search && isVideo(id) && named.id !== id) { named = { id, title: '', by: '' }; search.name(id).then(n => { if (named.id === id) { named = { id, ...n }; tell(state()) } }, () => {}) }
@@ -163,7 +185,10 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
   const lists = () => ({ k: 'lists', apps: tv.apps.map(({ id, title, back, icon }) => ({ id, title, back, icon: !!icon })), inputs: tv.inputs })
   const tell = m => { const text = JSON.stringify(m); for (const ws of wss.clients) if (ws.readyState === 1) ws.send(text) }
   const onState = () => { if (tv.state.muted === told.on) told.at = 0   // the TV says so itself now
-    watch(); sound(); tell(state()) }, onLists = () => tell(lists())
+    // Two quick steps at night can pass the limit before the TV says how loud it is.
+    if (louder > now() - 2000 && most() !== null && tv.state.volume > most() && tv.state.volume <= most() + 2) { louder = 0; tv.level(most()).catch(() => {}) }
+    opened(); watch(); sound(); tell(state()) }, onLists = () => { opened(); tell(lists()) }
+  let louder = 0
   tv.on('state', onState); tv.on('lists', onLists); yt?.on('video', onVideo)
 
   const step = (n, most) => Number.isFinite(n) ? Math.max(-most, Math.min(most, Math.round(n))) : 0
@@ -175,7 +200,7 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
     if (!app) throw say('YouTube is not on this TV')
     return tv.request('system.launcher/launch', { id: app.id, params: { contentTarget: `https://www.youtube.com/tv?${where}` } }, 8000)
   }
-  async function play(id) { isOn(); return onYouTube() && yt?.sid ? yt.watch(id) : openYouTube(`v=${id}`) }
+  async function play(id, time = 0) { isOn(); resume = time ? { id, time, until: now() + 90000 } : null; return onYouTube() && yt?.sid ? yt.watch(id, time) : openYouTube(`v=${id}${time ? `&t=${time}` : ''}`) }
   const inYouTube = () => { isOn(); if (!onYouTube() || !yt?.sid) throw say('Open YouTube on the TV first') }
   const reply = (ws, x) => { if (ws.readyState === 1) ws.send(JSON.stringify(x)) }
   function act(m, ws) {
@@ -196,14 +221,35 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
       case 'next': inYouTube(); return yt.next()
       case 'previous': inYouTube(); return yt.previous()
       case 'speed': if (![0.75, 1, 1.25, 1.5, 1.75, 2].includes(m.to)) return; inYouTube(); return yt.setSpeed(m.to)
-      case 'set': if (m.name !== 'skipAds' && m.name !== 'muteAds') return; config[m.name] = !!m.on; save(); watch(); if (yt) onVideo(); return
+      case 'set': if (!['skipAds', 'muteAds', 'sponsor'].includes(m.name)) return; config[m.name] = !!m.on; save(); watch(); if (yt) onVideo(); return
       // Every other phone has to type the new one: somebody may have come in with the old one.
       case 'pin': if (typeof m.pin !== 'string' || !/^\d{4}$/.test(m.pin)) return; config.pin = m.pin; config.phones = config.phones.filter(p => p === ws.phone); save()
         for (const x of wss.clients) if (x.phone !== ws.phone) x.close(4401, 'pin')
         reply(ws, { k: 'pinned' }); return tell(state())
       case 'search': return typeof m.q === 'string' && search ? search.find(m.q).then(list => reply(ws, { k: 'found', q: m.q, list }), e => reply(ws, { k: 'found', q: m.q, list: [], why: ['nokey', 'key', 'full'].includes(e.message) ? e.message : 'net' })) : undefined
       case 'key': return typeof m.key === 'string' && /^[\w-]{20,100}$/.test(m.key.trim()) && search ? search.tryKey(m.key.trim()).then(() => { config.youtubeKey = m.key.trim(); save(); reply(ws, { k: 'keyed', ok: true }); tell(state()) }, e => reply(ws, { k: 'keyed', ok: false, why: e.message })) : reply(ws, { k: 'keyed', ok: false, why: 'key' })
-      case 'volume': return tv.volume(!!m.up)
+      case 'volume': {
+        const top = most(), v = tv.state.volume
+        if (m.up && top !== null && v !== null) { if (v + tv.volumes >= top) throw say(`Quiet at night: not above ${Math.max(top, 0)}`); louder = now() }
+        return tv.volume(!!m.up)
+      }
+      case 'night': if (![0, 10, 15, 20, 30].includes(m.most) || ![21, 22, 23].includes(m.from) || !Number.isInteger(m.zone) || Math.abs(m.zone) > 840) return; config.night = { most: m.most, from: m.from, zone: m.zone }; mostWas = most(); save(); return tell(state())
+      // Favourites, videos that were not finished, and the apps used last
+      case 'shelf': return reply(ws, onShelf())
+      case 'fav': {
+        if (typeof m.app === 'string') return m.on && !tv.apps.some(a => a.id === m.app) ? undefined : shelf.app(m.app, !!m.on)
+        if (!isVideo(m.video)) return
+        if (!m.on) return shelf.video({ id: m.video }, false)
+        const v = [named, ...shelf.watched].find(x => x.id === m.video && x.title); shelf.video(v ?? { id: m.video }, true)
+        return v || !search ? undefined : search.name(m.video).then(n => { if (shelf.videos.some(x => x.id === m.video)) shelf.video({ id: m.video, ...n }, true) }, () => {})
+      }
+      case 'resume': { const v = shelf.watched.find(w => w.id === m.id); return v ? play(v.id, Math.max(v.time - 3, 1)) : undefined }
+      case 'forget': return shelf.watched.some(w => w.id === m.id) ? shelf.forget(m.id) : undefined
+      case 'close': {
+        if (!shelf.recent.includes(m.id)) return
+        isOn(); const name = tv.apps.find(a => a.id === m.id)?.title ?? 'The app'
+        return tv.close(m.id).then(() => `${name} is closed`, e => { if (/gone|no answer|401|permission/i.test(e.message)) throw e; return `${name} was not open any more` }).then(text => { shelf.closed(m.id); reply(ws, { k: 'note', text }) })
+      }
       case 'mute': told = { on: !!m.on, at: Date.now() }; return tv.mute(!!m.on)
       case 'app': return tv.apps.some(a => a.id === m.id) ? tv.open(m.id) : undefined
       case 'input': return tv.inputs.some(i => i.id === m.id) ? tv.input(m.id) : undefined
@@ -216,8 +262,9 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
     }
   }
   function setTimer(when) { timer = config.timer = when; offSince = 0; save(); tell(state()) }
+  let mostWas = null
   function check() {
-    sound()
+    sound(); if (most() !== mostWas) { mostWas = most(); tell(state()) }
     if (!timer) return
     // Switched off by hand a while ago: the timer was for that evening, not for the next one.
     if (tv.state.link !== 'off') offSince = 0
@@ -230,9 +277,9 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
     turningOff = true; const was = timer
     tv.power(false).then(() => { if (timer === was) setTimer(0) }, () => {}).finally(() => { turningOff = false })
   }
-  const clock = setInterval(check, 1000)
+  const clock = setInterval(check, 1000), following = setInterval(follow, 500)
 
-  server.on('close', () => { clearInterval(beat); clearInterval(clock); tv.off('state', onState); tv.off('lists', onLists); yt?.off('video', onVideo); yt?.want(false) })
+  server.on('close', () => { clearInterval(beat); clearInterval(clock); clearInterval(following); tv.off('state', onState); tv.off('lists', onLists); yt?.off('video', onVideo); yt?.want(false) })
   return Object.assign(server, { check, tell: () => tell(state()), shut: () => { for (const ws of wss.clients) ws.terminate(); server.close(); server.closeAllConnections() } })
 }
 
@@ -260,7 +307,7 @@ async function main() {
   tv.on('note', text => console.log(text))
   tv.on('moved', ip => { config.tv.ip = ip; save(); console.log(`The TV is now at ${ip}`) })
   const yt = new YouTube({ screen: () => youtubeScreen(config.tv.ip) })
-  const server = serve({ tv, yt, search: new Search({ key: config.youtubeKey }), config, save })
+  const server = serve({ tv, yt, search: new Search({ key: config.youtubeKey }), sponsor: new Sponsor(), config, save })
   // Never leave the TV without sound because this stops during an ad.
   for (const s of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.once(s, async () => {
     if (config.hushed) await Promise.race([tv.mute(false).then(() => { delete config.hushed; save() }), new Promise(r => setTimeout(r, 1000))]).catch(() => {})
