@@ -6,7 +6,16 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 .sign, .sign svg { display: block; flex: none; pointer-events: none; }
 .tab { padding-bottom: calc(max(var(--bottom), 12px) + 76px); }
 /* Only when changing tabs. When the remote opens it is there at once: a fade from black looked like a black screen. */
-.moved .tab { animation: in calc(.18s * var(--pace)); }
+.moved .tab { animation: beside calc(.24s * var(--span)) var(--smooth); } @keyframes beside { from { opacity: 0; transform: translateX(var(--from, 0)); } }
+/* The first thing there is, and the same as the picture an iPhone shows before it (test/opening-pictures.js). Fingers go through it: the remote works before it is gone. If the scripts ever fail, it goes by itself. */
+#wait { position: absolute; inset: 0; z-index: 70; pointer-events: none; background: #0c121c; animation: out .3s 6s forwards; }
+#wait svg { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin: -85px; animation: breathe 1s ease-in-out infinite alternate; } @keyframes breathe { to { transform: scale(.92); } }
+#wait.gone { animation: out calc(.2s * var(--span)) var(--smooth) forwards; } #wait.gone svg { animation: leave calc(.2s * var(--span)) var(--smooth) forwards; } @keyframes leave { to { transform: scale(1.5); } }
+.arrive :is(.top, .keys, .modes, .stage, .bar) { animation: arrive calc(.34s * var(--span)) var(--smooth) backwards; } .arrive .keys { animation-delay: .03s; } .arrive .modes { animation-delay: .06s; } .arrive .stage { animation-delay: .09s; } .arrive .bar { animation-delay: .12s; } @keyframes arrive { from { transform: translateY(26px); } }
+/* The white shape behind the chosen one. It slides from one to the next. */
+.slider { position: absolute; left: 0; top: 0; border-radius: 99px; background: var(--ink); box-shadow: 0 3px 8px light-dark(rgb(30 34 50 / .2), rgb(0 0 0 / .4)); transform-origin: 0 0; pointer-events: none; } :is(.modes, .tabs) { position: relative; } :is(.modes, .tabs) button.on { background: none; box-shadow: none; } :is(.modes, .tabs) button { transition: color calc(.2s * var(--pace)); }
+/* Something is on its way */
+.over.busy #over-icon { animation: breathe 1s ease-in-out infinite alternate; }
 .top { flex: none; gap: 12px; min-height: 44px; margin: calc(var(--top) + 10px) 16px 12px; }
 .round { width: 44px; height: 44px; flex: none; } .state { gap: 2px; }
 .small-pill { height: 40px; padding: 0 16px; }

@@ -125,7 +125,7 @@ function line() {
         ready = true; tries = 0
         held.filter(h => Date.now() - h.at < 1500).forEach(h => me.send(h.text)); held = []
       }
-      const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState(); renew(m.version)
+      const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState(); arrive(); renew(m.version)
     } else if (m.k === 'lists') { apps = m.apps; inputs = m.inputs; showLists() }
     else if (m.k === 'ok') ahead = Math.max(0, ahead - 1)
     else if (m.k === 'found') found(m)
@@ -178,6 +178,31 @@ const buzz = () => touchy.press()
 const clock = t => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text }
 
+// Movements, with the springs of Kosh. They only show what has already happened: nothing waits for them.
+const move = (el, frames, ms) => { if (!kosh.still() && el.animate) el.animate(frames, { duration: ms * 1.6, easing: root.style.getPropertyValue('--snappy') }) }   // the value itself: Safari takes no var() here
+/** The white shape goes behind the chosen one, and the others make room. */
+const slid = new Map()
+function slide(box, jump) {
+  const back = box.firstElementChild, on = box.querySelector('button.on'); if (!on?.offsetWidth) return
+  const items = all('button', box), was = slid.get(box), places = items.map(i => i.offsetLeft), x = on.offsetLeft, width = on.offsetWidth
+  if (was && was.x === x && was.width === width && back.offsetHeight === on.offsetHeight) return
+  const at = new DOMMatrix(getComputedStyle(back).transform), moved = items.map(i => new DOMMatrix(getComputedStyle(i).transform).e)   // also in the middle of a movement
+  for (const e of [back, ...items]) e.getAnimations().forEach(a => { if (!a.transitionProperty) a.cancel() })
+  Object.assign(back.style, { width: `${width}px`, height: `${on.offsetHeight}px`, top: `${on.offsetTop}px`, transform: `translateX(${x}px)` })
+  slid.set(box, { x, width, places })
+  if (!was || jump) return
+  move(back, [{ transform: `translateX(${at.e}px) scaleX(${at.a * was.width / width})` }, { transform: `translateX(${x}px)` }], 200)
+  items.forEach((item, i) => { const by = was.places[i] + moved[i] - places[i]; if (by && item !== on) move(item, [{ transform: `translateX(${by}px)` }, { transform: 'none' }], 200) })
+}
+const sliders = new ResizeObserver(list => list.forEach(e => slide(e.target, true)))
+/** The remote is there: the logo leaves as soon as the TV has answered, and after half a second in any case. */
+let arrived = false
+function arrive() {
+  if (arrived) return
+  arrived = true; $('wait').classList.add('gone'); $('app').classList.add('arrive')
+  setTimeout(() => { $('wait').remove(); $('app').classList.remove('arrive') }, 900)
+}
+
 // What is going on
 let waking = 0, wakeEnd
 const places = { 'com.webos.app.home': 'Home', 'com.palm.app.settings': 'Settings' }
@@ -197,11 +222,11 @@ function showState() {
     $('over').dataset.now = say.join(); $('over-icon').innerHTML = tile(say[0], blue, 56)
     put('over-title', say[1]); put('over-text', say[2]); put('over-do', say[3]); $('over-do').hidden = !say[3]
   }
-  $('over').dataset.kind = cover
+  $('over').dataset.kind = cover; $('over').classList.toggle('busy', cover === 'searching' || cover === 'pairing' || (cover === 'off' && waking > Date.now()))
   $('pad').hidden = !!say || mine.mode !== 'pad'; $('arrows').hidden = !!say || mine.mode !== 'arrows'
   if (say) letGo()
   $('keys').classList.toggle('dim', !!say && cover !== 'screen')
-  all('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === mine.mode); b.setAttribute('aria-pressed', b.dataset.mode === mine.mode) })
+  all('[data-mode]').forEach(b => { b.classList.toggle('on', b.dataset.mode === mine.mode); b.setAttribute('aria-pressed', b.dataset.mode === mine.mode) }); slide($('modes'))
   for (const id of ['keys', 'modes']) $(id).inert = id === 'modes' ? !!say : !!say && cover !== 'screen'
   $('remote').classList.toggle('watching', mine.mode === 'video')
   $('modes').classList.toggle('dim', !!say)
@@ -356,7 +381,7 @@ function showVideo(on) {
   put('video-note', ad ? (video.skip ? '' : tv.skipAds ? 'Skipped as soon as YouTube allows it' : '') : video ? video.by || 'Slide anywhere to jump' : 'Some apps want OK after a jump')
   put('speed-now', `${tv.speed ?? 1}×`)
   const name = playing() ? 'pause' : 'play'
-  if (shownPlay !== name) { shownPlay = name; $('play').innerHTML = sign(name, 34) }
+  if (shownPlay !== name) { shownPlay = name; $('play').innerHTML = sign(name, 34); if (arrived) move($('play').firstElementChild, [{ transform: 'scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], 200) }
   put2($('back').querySelector('.num'), `${mine.step}`); put2($('ahead').querySelector('.num'), `${mine.step}`)
   picks('steps', [10, 20, 30, 40].map(n => [`${n} sec`, n]), mine.step, v => { mine.step = v; keep(); showVideo(true) })
   tick()
@@ -552,8 +577,10 @@ function showMine() {
 function tab(name) {
   if (typingIn()) document.activeElement.blur()
   hush(); endSpeak()
-  all('.tab').forEach(t => { t.hidden = t.id !== name })
-  all('[data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current') })
+  const pages = all('.tab'), was = pages.findIndex(t => !t.hidden), now = pages.findIndex(t => t.id === name)
+  root.style.setProperty('--from', `${Math.sign(now - was) * 34}px`)
+  pages.forEach(t => { t.hidden = t.id !== name })
+  all('[data-tab]').forEach(b => { const on = b.dataset.tab === name; b.classList.toggle('on', on); on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current') }); slide($('tabs'))
   if (name === 'find') showFind(); else if (name !== 'remote') send({ k: 'refresh' }, false)
 }
 all('[data-tab]').forEach(b => { b.setAttribute('aria-label', b.lastElementChild.textContent); b.onclick = () => { root.classList.add('moved'); tab(b.dataset.tab) } })
@@ -588,7 +615,7 @@ $('erase').onclick = () => { typed(); if (words.value) { words.value = [...words
 
 // The PIN, once for each phone
 $('login-icon').innerHTML = tile('tv', blue, 64)
-function login() { signedOut = true; $('login').hidden = false; veil(); $('pin').value = '' }
+function login() { arrive(); signedOut = true; $('login').hidden = false; veil(); $('pin').value = '' }
 let asking = false
 async function tryPin() {
   if (asking) return
@@ -607,4 +634,4 @@ $('new-pin').addEventListener('input', () => { $('new-pin').value = $('new-pin')
 $('pin-save').onclick = () => { if (!ready) return note('No connection'); send({ k: 'pin', pin: $('new-pin').value }, false) }
 $('login-form').onsubmit = e => { e.preventDefault(); if ($('pin').value.length === 4) tryPin() }
 
-touchy.buttons($('app')); showMine(); showLists(); tab('remote'); showState(); connect()
+touchy.buttons($('app')); showMine(); showLists(); tab('remote'); showState(); sliders.observe($('modes')); sliders.observe($('tabs')); setTimeout(arrive, 550); connect()
