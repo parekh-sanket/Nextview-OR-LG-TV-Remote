@@ -12,6 +12,7 @@ Under **More**, **This phone**. Each phone keeps its own, and they are gone if y
 | Pointer speed | Slow, normal, fast |
 | Scrolling | Like a phone, or the other way |
 | Look | Dark or light |
+| Animations | Off, fast, normal, slow. **Reduce Motion** in the phone's own settings switches them off too |
 
 **When you speak, show results** also belongs to one phone. See [Searching](youtube-search.md#speaking).
 
@@ -24,7 +25,7 @@ Add the remote to the home screen and it opens like an app, without the bars of 
 - **iPhone:** Safari, **Share**, **Add to Home Screen**.
 - **Android:** Chrome, menu, **Add to Home screen**.
 
-The phone keeps the page, so the remote shows at once, also when the TV is slow or off. After an update of the remote it gets the new page by itself. The opening picture on an iPhone changes only when the shortcut is added again.
+**Open the new icon once while the TV is on.** The phone then keeps the page, so the remote opens at once, also when the TV is slow, off or not connected. It says that it is looking for the TV, and connects by itself when the TV is there. If the phone runs out of space it can throw the page away; then open it once with the TV on again. After an update of the remote it gets the new page by itself. The opening picture on an iPhone changes only when the shortcut is added again.
 
 ## Vibration on an iPhone
 

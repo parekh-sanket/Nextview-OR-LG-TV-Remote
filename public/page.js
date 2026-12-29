@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), root = document.documentElement, al
 const { colour, glide, icon, path, signs, tile, wave } = kosh
 
 // What this phone remembers
-const mine = { speakTo: 'tv', buzz: 2, step: 10, mode: 'pad', speed: 1, turn: 1, look: 'dark' }
+const mine = { speakTo: 'tv', buzz: 2, step: 10, mode: 'pad', speed: 1, turn: 1, look: 'dark', motion: 1 }
 try { Object.assign(mine, JSON.parse(localStorage.remote ?? '{}')) } catch { /* private window */ }
 const keep = () => { try { localStorage.remote = JSON.stringify(mine) } catch { /* private window */ } }
 
@@ -80,7 +80,7 @@ function above(desk) {
   else if (touchy.iphone) put('0px', `${seen && seen < full - 80 ? seen : Math.round(full * .53)}px`)
   else put('', '')
 }
-kosh.setPace(1); look(); fit(); addEventListener('resize', fit)
+kosh.setPace(mine.motion); look(); fit(); addEventListener('resize', fit)
 view?.addEventListener('resize', fit); view?.addEventListener('scroll', fit)
 addEventListener('focusin', () => { clearInterval(watching); if (typingIn()) { fit(); watching = setInterval(fit, 150) } })
 addEventListener('focusout', () => {
@@ -97,12 +97,16 @@ const stay = el => { if (typedIn === el) el.focus() }
 
 // The line to the computer that talks to the TV
 let ws, tv = { link: 'searching', screen: true, app: '', volume: null, muted: false, typing: false, timer: 0 }, apps = [], inputs = []
-let probe, ready = false, ahead = 0, heard = 0, again, tries = 0, held = [], signedOut = false, lostAt = Date.now()
+// The apps of the last time, so that their page is not empty while the TV is off.
+try { const kept = JSON.parse(localStorage.lists ?? '{}'); if (Array.isArray(kept.apps) && Array.isArray(kept.inputs)) ({ apps, inputs } = kept) } catch { /* private window */ }
+let probe, looks = [], ready = false, ahead = 0, heard = 0, again, tries = 0, held = [], signedOut = false, lostAt = Date.now()
 function connect() {
   clearTimeout(again)
   if (signedOut) return
   if (ws) { ws.onclose = ws.onmessage = null; ws.close() }
   ws = null; ready = false; ahead = 0; heard = Date.now()
+  // Says how it is after 1 and after 3 seconds, however often it has tried by then.
+  looks.forEach(clearTimeout); looks = [1050, 3050].map(ms => lostAt + ms - Date.now()).filter(ms => ms > 0).map(ms => setTimeout(showState, ms))
   // First a small question, which can be dropped at once. An iPhone holds on to a line that nobody answers, and lets no new one through for 10 seconds, also when the TV is there again.
   probe?.abort()
   const me = probe = new AbortController(), late = setTimeout(() => me.abort(), 2500)
@@ -125,8 +129,8 @@ function line() {
         ready = true; tries = 0
         held.filter(h => Date.now() - h.at < 1500).forEach(h => me.send(h.text)); held = []
       }
-      const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState(); arrive(); renew(m.version)
-    } else if (m.k === 'lists') { apps = m.apps; inputs = m.inputs; showLists() }
+      const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState(); renew(m.version)
+    } else if (m.k === 'lists') { apps = m.apps; inputs = m.inputs; showLists(); if (apps.length) try { localStorage.lists = JSON.stringify({ apps, inputs }) } catch { /* private window */ } }
     else if (m.k === 'ok') ahead = Math.max(0, ahead - 1)
     else if (m.k === 'found') found(m)
     else if (m.k === 'keyed') keyed(m)
@@ -179,7 +183,7 @@ const clock = t => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', mi
 const put = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text }
 
 // Movements, with the springs of Kosh. They only show what has already happened: nothing waits for them.
-const move = (el, frames, ms) => { if (!kosh.still() && el.animate) el.animate(frames, { duration: ms * 1.6, easing: root.style.getPropertyValue('--snappy') }) }   // the value itself: Safari takes no var() here
+const move = (el, frames, ms) => { if (!kosh.still() && el.animate) el.animate(frames, { duration: ms * 1.6 * mine.motion, easing: root.style.getPropertyValue('--snappy') }) }   // the value itself: Safari takes no var() here
 /** The white shape goes behind the chosen one, and the others make room. */
 const slid = new Map()
 function slide(box, jump) {
@@ -195,19 +199,19 @@ function slide(box, jump) {
   items.forEach((item, i) => { const by = was.places[i] + moved[i] - places[i]; if (by && item !== on) move(item, [{ transform: `translateX(${by}px)` }, { transform: 'none' }], 200) })
 }
 const sliders = new ResizeObserver(list => list.forEach(e => slide(e.target, true)))
-/** The remote is there: the logo leaves as soon as the TV has answered, and after half a second in any case. */
+/** The logo only covers the time until the page works. Then it leaves at once, and does not wait for the TV. */
 let arrived = false
 function arrive() {
   if (arrived) return
   arrived = true; $('wait').classList.add('gone'); $('app').classList.add('arrive')
-  setTimeout(() => { $('wait').remove(); $('app').classList.remove('arrive') }, 900)
+  setTimeout(() => { $('wait').remove(); $('app').classList.remove('arrive') }, 900 * Math.max(1, mine.motion))
 }
 
 // What is going on
 let waking = 0, wakeEnd
 const places = { 'com.webos.app.home': 'Home', 'com.palm.app.settings': 'Settings' }
 function showState() {
-  const on = ready && tv.link === 'on', cover = !ready ? (Date.now() - lostAt > 1200 ? 'lost' : '') : tv.link === 'on' ? (tv.screen ? '' : 'screen') : tv.link
+  const on = ready && tv.link === 'on', gone = Date.now() - lostAt, cover = !ready ? (gone > 3000 ? 'lost' : gone > 1000 ? 'searching' : '') : tv.link === 'on' ? (tv.screen ? '' : 'screen') : tv.link
   if (on) waking = 0
   put('what', on ? apps.find(a => a.id === tv.app)?.title ?? inputs.find(i => i.app === tv.app)?.title ?? places[tv.app] ?? 'TV' : 'TV')
   put('more-what', tv.timer && ready ? `Off at ${clock(tv.timer)}` : on ? 'On' : !ready ? 'Connecting' : tv.link === 'off' ? 'Off' : 'Looking for it')
@@ -530,7 +534,7 @@ function face(a) {
   const el = document.createElement('span'); el.className = 'app inner tile'
   if (a.back) el.style.background = a.back
   const words = () => { el.textContent = a.title; el.classList.add('caption', 'center') }
-  if (a.icon) { const i = new Image(); i.alt = ''; i.draggable = false; i.onerror = words; i.src = `/icon/${encodeURIComponent(a.id)}`; el.append(i) } else words()
+  if (a.icon) { const i = new Image(); i.alt = ''; i.draggable = false; i.onerror = () => { words(); if (!ready) drawnApps = '' }; i.src = `/icon/${encodeURIComponent(a.id)}`; el.append(i) } else words()
   return el
 }
 function openApp(a) { if (!live()) return; send({ k: 'app', id: a.id }); note(`Opening ${a.title}`) }
@@ -573,6 +577,9 @@ function showMine() {
   picks('speed', [['Slow', 0], ['Normal', 1], ['Fast', 2]], mine.speed, set('speed'))
   picks('turn', [['Like a phone', 1], ['Other way', -1]], mine.turn, set('turn'))
   picks('look', [['Dark', 'dark'], ['Light', 'light']], mine.look, set('look', look))
+  kosh.setPace(mine.motion); root.toggleAttribute('data-still', !mine.motion)
+  picks('motion', [['Off', 0], ['Fast', .6], ['Normal', 1], ['Slow', 1.5]], mine.motion, set('motion'))
+  put('motion-note', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'This phone has Reduce Motion on in its own settings, so nothing moves here' : 'The remote answers at once at every speed')
 }
 function tab(name) {
   if (typingIn()) document.activeElement.blur()
@@ -589,7 +596,7 @@ all('[data-tab]').forEach(b => { b.setAttribute('aria-label', b.lastElementChild
 /** What is behind a pop-up or the PIN cannot be reached, by a keyboard or a screen reader either. */
 const veil = () => { const shutOut = !$('login').hidden || all('.pop').some(p => !p.hidden && !p.classList.contains('closing')); all('.tab, .bar').forEach(e => { e.inert = shutOut }) }
 function open(id) { hush(); const p = $(id); clearTimeout(p.ending); p.classList.remove('closing'); p.hidden = false; veil() }
-function shut(id) { const p = $(id); if (p.hidden) return; p.classList.add('closing'); veil(); document.activeElement?.blur?.(); clearTimeout(p.ending); p.ending = setTimeout(() => { p.hidden = true; p.classList.remove('closing') }, 260) }
+function shut(id) { const p = $(id); if (p.hidden) return; p.classList.add('closing'); veil(); document.activeElement?.blur?.(); clearTimeout(p.ending); p.ending = setTimeout(() => { p.hidden = true; p.classList.remove('closing') }, 260 * mine.motion) }
 all('[data-close]').forEach(b => { b.onclick = () => shut(b.closest('.pop').id) })
 addEventListener('keydown', e => { if (e.key === 'Escape') all('.pop').forEach(p => shut(p.id)) })
 $('power').onclick = () => { if (ready && tv.link === 'on') open('off-pop'); else if (ready && tv.link === 'off' && !waking) $('over-do').click() }
@@ -615,7 +622,7 @@ $('erase').onclick = () => { typed(); if (words.value) { words.value = [...words
 
 // The PIN, once for each phone
 $('login-icon').innerHTML = tile('tv', blue, 64)
-function login() { arrive(); signedOut = true; $('login').hidden = false; veil(); $('pin').value = '' }
+function login() { signedOut = true; $('login').hidden = false; veil(); $('pin').value = '' }
 let asking = false
 async function tryPin() {
   if (asking) return
@@ -634,4 +641,4 @@ $('new-pin').addEventListener('input', () => { $('new-pin').value = $('new-pin')
 $('pin-save').onclick = () => { if (!ready) return note('No connection'); send({ k: 'pin', pin: $('new-pin').value }, false) }
 $('login-form').onsubmit = e => { e.preventDefault(); if ($('pin').value.length === 4) tryPin() }
 
-touchy.buttons($('app')); showMine(); showLists(); tab('remote'); showState(); sliders.observe($('modes')); sliders.observe($('tabs')); setTimeout(arrive, 550); connect()
+touchy.buttons($('app')); showMine(); showLists(); tab('remote'); showState(); sliders.observe($('modes')); sliders.observe($('tabs')); connect(); arrive()

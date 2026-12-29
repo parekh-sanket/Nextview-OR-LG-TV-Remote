@@ -41,6 +41,8 @@ Everybody who reads this page knows 1234. In the remote, open **More** (the last
 | **iPhone** | In Safari: **Share**, then **Add to Home Screen** |
 | **Android** | In Chrome: the menu with three dots, then **Add to Home screen** |
 
+**Then open the new icon once while the TV is on.** The phone keeps the page, and from then on the remote opens at once, also when the TV is off.
+
 From now on you only tap the icon. No address and no port to remember.
 
 ## Step 5. The rest of the family
