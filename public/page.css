@@ -73,7 +73,7 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 .swipe-area { position: absolute; inset: 0; } .video > :not(.swipe-area) { position: relative; } .video > span { pointer-events: none; }
 .say { width: 100%; min-height: 56px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 3px; text-align: center; pointer-events: none; } .say > :not(.jump) { max-width: 100%; transition: opacity calc(.15s * var(--pace)); } .say.jumping > :not(.jump) { opacity: 0; }
 .jump { position: absolute; inset: 0; display: grid; place-items: center; }
-.deck { gap: 22px; } .skip { width: 84px; height: 84px; align-content: center; gap: 3px; } .play { width: 92px; height: 92px; }
+.deck { gap: min(22px, 5vw); } .skip { max-width: 22.5vw; max-height: 22.5vw; } .play { max-width: 25vw; max-height: 25vw; } .skip { width: 84px; height: 84px; align-content: center; gap: 3px; } .play { width: 92px; height: 92px; }
 .time { width: 100%; gap: 2px; } .track { position: relative; height: 40px; cursor: pointer; } .track::before, .track i { content: ''; position: absolute; left: 0; top: 17px; height: 6px; border-radius: 3px; } .track::before { right: 0; background: color-mix(in srgb, var(--ink) 16%, transparent); } .track i { right: 0; background: var(--ink); transform-origin: 0 50%; }
 .track b { position: absolute; left: 0; top: 10px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--ink); transition: scale calc(.2s * var(--span)) var(--springy); } .track.held b { scale: 1.45; }
 .video .picks { width: 100%; } #skip-ad, #video-ok { height: 46px; padding: 0 26px; } #video-ok { min-width: 120px; }
