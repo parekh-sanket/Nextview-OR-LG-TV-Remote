@@ -2,6 +2,8 @@
 
 [Start page](../../README.md) · [All features](README.md)
 
+![Favourites, videos to go on with, and recent apps](../images/features/for-you.jpg)
+
 The tab with the star. The first page stays as it is.
 
 ## How to use it
@@ -13,9 +15,13 @@ The tab with the star. The first page stays as it is.
 | **Continue watching** | YouTube videos that were not finished, with the place. A tap goes on from there, the cross takes one away |
 | **Recent apps** | The last 12. A tap opens one, the cross closes it on the TV and takes it off the list |
 
+![One tap, and the video plays on from the same place](../images/features/continue.jpg)
+
 The lists count for everybody at home, and stay when the TV is off.
 
 ## Quiet at night
+
+![Choosing the loudest volume, and what happens above it](../images/features/night.jpg)
 
 **More**, **Quiet at night**: the loudest volume (10, 15, 20 or 30), and from when (9, 10 or 11 PM). It ends at 6 AM. Off until you choose a number. The remote then does not go above it. It does not turn a louder TV down, and the TV's own remote can do what it wants.
 

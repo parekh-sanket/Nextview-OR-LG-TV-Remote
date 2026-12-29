@@ -45,6 +45,8 @@ Code: `event()` and `autoSkip()` in `youtube.js`, `sound()` in `server.js`.
 
 ## Sponsor parts
 
+![Switched on under More, and a part that was skipped](../images/features/sponsor.jpg)
+
 Where they are comes from [SponsorBlock](https://sponsor.ajay.app), a free list that people fill in. A video nobody has marked is played as it is, and new or little-known videos often are not marked.
 
 - **What goes out:** the first 4 letters of a scrambled name of the video. The answer has many videos, and the remote picks the right one. So SponsorBlock does not learn which one you watch, only the internet address of your home. Nothing is asked while this is off.

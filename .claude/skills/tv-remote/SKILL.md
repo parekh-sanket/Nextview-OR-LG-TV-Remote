@@ -66,7 +66,7 @@ You do not need a TV. The pretend TV (`test/fake-tv.js`) and the pretend YouTube
    - the phone has kept an older version of the page
 5. Run the checks that [testing.md](testing.md) names, one after the other.
 6. **Look at pictures of the page**, small, middle and large. Checks do not see everything.
-7. Change the page in `docs/features/` that describes it, and `docs/setup/` if the setup changes.
+7. Change the page in `docs/features/` that describes it, and `docs/setup/` if the setup changes. **A new feature comes with its picture** in `docs/images/features/`, on its page and in the README. Take older pictures again if the change shows in them.
 
 ### A new button, for example
 

@@ -49,7 +49,14 @@ Every phone at home becomes a remote for your webOS TV. It opens in the browser,
 | ⭐ **[For you](docs/features/for-you.md)** | Favourites, videos to go on with, recent apps |
 | 🌙 **[Sleep timer](docs/features/power-and-timer.md)** | Off later, or only the screen while the music plays on |
 
-![Arrows, video, apps, YouTube and more](docs/images/screens.jpg)
+![Arrows, video, apps, YouTube, For you and more](docs/images/screens.jpg)
+
+### New
+
+| | |
+|---|---|
+| [![Favourites, videos to go on with, and recent apps](docs/images/features/for-you.jpg)](docs/features/for-you.md) | [![One tap, and the video plays on](docs/images/features/continue.jpg)](docs/features/for-you.md) |
+| [![The loudest volume at night](docs/images/features/night.jpg)](docs/features/for-you.md#quiet-at-night) | [![Sponsor parts are skipped](docs/images/features/sponsor.jpg)](docs/features/youtube-ads.md#sponsor-parts) |
 
 **[All features, one page each](docs/features/README.md)** · **[30 small things that help](docs/features/small-things.md)**
 
