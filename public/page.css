@@ -8,6 +8,7 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 /* Only when changing tabs. When the remote opens it is there at once: a fade from black looked like a black screen. */
 .moved .tab { animation: beside calc(.24s * var(--span)) var(--smooth); } @keyframes beside { from { opacity: 0; transform: translateX(var(--from, 0)); } }
 /* The first thing there is, and the same as the picture an iPhone shows before it (test/opening-pictures.js). Fingers go through it: the remote works before it is gone. If the scripts ever fail, it goes by itself. */
+[inert] { pointer-events: none; }
 #wait { position: absolute; inset: 0; z-index: 70; pointer-events: none; background: #0c121c; animation: out .3s 6s forwards; }
 #wait svg { position: absolute; left: 50%; top: 50%; width: 170px; height: 170px; margin: -85px; animation: breathe 1s ease-in-out infinite alternate; } @keyframes breathe { to { transform: scale(.92); } }
 #wait.gone { animation: out calc(.2s * var(--span)) var(--smooth) forwards; } #wait.gone svg { animation: leave calc(.2s * var(--span)) var(--smooth) forwards; } @keyframes leave { to { transform: scale(1.5); } }
@@ -84,7 +85,7 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 .body { padding: 2px 16px 30px; gap: 10px; -webkit-mask-image: linear-gradient(to top, transparent, #000 28px); mask-image: linear-gradient(to top, transparent, #000 28px); } .body > * { flex: none; }
 .edit-note { flex: none; margin: -6px 18px 12px; min-height: 17px; }
 .all { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 10px; } .big { display: flex; flex-direction: column; gap: 7px; min-width: 0; text-align: center; }
-.big .app { aspect-ratio: 1; width: 100%; }
+.big .app { aspect-ratio: 1; width: 100%; } .big > * { max-width: 100%; }
 .big .mark { position: absolute; right: 5px; top: 5px; width: 24px; height: 24px; border: 1.5px solid #fff; background: rgb(0 0 0 / .55); color: #fff; } .big .mark svg { opacity: 0; } .big[aria-pressed=true] .mark { background: #fff; color: #000; } .big[aria-pressed=true] .mark svg { opacity: 1; }
 
 /* YouTube */

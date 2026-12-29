@@ -14,7 +14,7 @@ import { chooseTV, firstPin, newConfig } from './setup.js'
 const at = name => fileURLToPath(new URL(name, import.meta.url))
 const hash = text => createHash('sha256').update(text).digest('hex')
 const types = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', webmanifest: 'application/manifest+json' }
-const files = ['index.html', 'style.css', 'kosh.js', 'page.css', 'page.js', 'haptics.js', 'manifest.webmanifest', 'icon-180.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', ...readdirSync(at('public')).filter(f => /^start-[\dx-]+\.png$/.test(f))]
+const files = ['index.html', 'style.css', 'old.js', 'kosh.js', 'page.css', 'page.js', 'haptics.js', 'manifest.webmanifest', 'icon-180.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', ...readdirSync(at('public')).filter(f => /^start-[\dx-]+\.png$/.test(f))]
 const buttons = new Set(['UP', 'DOWN', 'LEFT', 'RIGHT', 'ENTER', 'BACK', 'HOME', 'EXIT', 'MENU', 'PLAY', 'PAUSE', 'REWIND', 'FASTFORWARD'])
 
 const plain = ip => String(ip).replace(/^::ffff:/, '')

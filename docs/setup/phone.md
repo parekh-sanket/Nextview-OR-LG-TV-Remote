@@ -50,3 +50,12 @@ From now on you only tap the icon. No address and no port to remember.
 Do the same on every phone. All can use it at the same time.
 
 **Ready.** Now see [what it can do](../features/README.md).
+
+## Which phones work
+
+| Phone | Needs |
+|---|---|
+| iPhone | iOS 15 or newer: iPhone 6s, the first SE, and every one after them |
+| Android (Samsung, Vivo, Realme, OnePlus, Oppo, Xiaomi, Pixel and others) | Android 5 or newer, with Chrome updated in the Play Store |
+
+A phone that is too old shows a message that says so. The layout is checked for screens from 280 to 450 wide, and for tablets.

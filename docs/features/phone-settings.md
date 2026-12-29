@@ -32,7 +32,7 @@ Add the remote to the home screen and it opens like an app, without the bars of 
 
 The remote fits itself to the phone: on a short screen the buttons move closer together, and nothing goes under the bar at the bottom. It works from about 280 x 450 points, sideways too. On tablets and phones that fold open it stays in the middle, as wide as a hand can use.
 
-It needs Chrome 106 or newer, which is what Android 6 can have. If the letters of the phone are set larger, they are larger here too, up to a fifth, so that they stay inside their buttons. Zoom in Chrome counts like a smaller phone.
+It needs Chrome 88 or newer, or iOS 15 or newer. Android 5 and newer can have that, and so can every iPhone since the 6s and the first SE. An older phone is told so on the screen. If the letters of the phone are set larger, they are larger here too, up to a fifth, so that they stay inside their buttons. Zoom in Chrome counts like a smaller phone.
 
 ## Vibration on an iPhone
 

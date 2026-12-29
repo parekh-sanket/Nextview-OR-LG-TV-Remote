@@ -117,7 +117,9 @@ test('colours for older phones: nothing is left that they do not know', async ()
   assert.ok(!page.includes('light-dark('))
 })
 test('the scripts of the page can be read together, as the phone does', () => {
-  new Script(['kosh.js', 'haptics.js', 'page.js'].map(f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')).join('\n;\n'))
+  // The first script has to run on very old phones too, to tell them that they are too old.
+  assert.ok(!/=>|`|\?\?|\?\.|\b(const|let)\b/.test(readFileSync(new URL('../public/old.js', import.meta.url), 'utf8').replace(/\/\/.*/g, '')))
+  new Script(['old.js', 'kosh.js', 'haptics.js', 'page.js'].map(f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')).join('\n;\n'))
 })
 test('pairing: waits for Allow, and keeps the key for itself', async () => {
   const box = await new FakeTV({ prompt: true }).start(), keyFile = join(mkdtempSync(join(tmpdir(), 'tv-')), 'key')
@@ -157,7 +159,7 @@ test('the page comes in one piece, small, and only our own scripts may run', asy
     const r = await new Promise((yes, no) => request({ port: d.port, host: '127.0.0.1', path: '/', headers: { 'accept-encoding': 'gzip, deflate' } }, x => { const parts = []; x.on('data', c => parts.push(c)); x.on('end', () => yes({ head: x.headers, body: Buffer.concat(parts) })) }).on('error', no).end())
     const text = gunzipSync(r.body).toString(), rule = r.head['content-security-policy']
     assert.equal(r.head['content-encoding'], 'gzip'); assert.ok(r.body.length < 70000); assert.ok(!/<script src|rel="stylesheet"/.test(text))
-    const scripts = [...text.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(scripts.length, 3)
+    const scripts = [...text.matchAll(/<script>([\s\S]*?)<\/script>/g)]; assert.equal(scripts.length, 4)
     for (const [, s] of scripts) assert.ok(rule.includes(`'sha256-${createHash('sha256').update(s).digest('base64')}'`))
     assert.ok(!/script-src[^;]*unsafe/.test(rule))
     const plain = await get(d.port, '/'); assert.equal(plain.head['content-encoding'], undefined); assert.equal(plain.code, 200)
