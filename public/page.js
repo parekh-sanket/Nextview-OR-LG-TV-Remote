@@ -58,11 +58,18 @@ function look() {
   const g = $('glow'); g.width = kosh.glowWidth; g.height = kosh.glowHeight
   g.getContext('2d').putImageData(kosh.paintGlow(blue, mine.look !== 'light'), 0, 0)
 }
+/** Many Android phones make all letters larger, up to twice. A button cannot grow as much. So they may be a fifth larger here, and no more. */
+function letters() {
+  const pen = letters.pen ??= document.createElement('canvas').getContext('2d'), el = $('letters')
+  pen.font = `100px ${getComputedStyle(el).fontFamily}`
+  const larger = el.getBoundingClientRect().width / pen.measureText(el.textContent).width / (root.classList.contains('short') ? +root.style.getPropertyValue('--zoom') || 1 : 1)
+  root.style.setProperty('--text', larger > 1.2 ? (1.2 / larger).toFixed(3) : 1)
+}
 const fit = () => {
   const desk = innerWidth > 500 && innerHeight > 500 && !matchMedia('(pointer: coarse)').matches   // the drawing of a phone is for computers, not for tablets and phones that fold open
   root.classList.toggle('desk', desk); root.classList.toggle('short', desk && innerHeight < 880)
   root.style.setProperty('--zoom', Math.min(1, innerHeight / 880))
-  above(desk)
+  letters(); above(desk)
 }
 // The keyboard of a phone covers the page, and an iPhone also moves the page up and may leave it there: only black is seen then.
 // So while something is typed, the page is exactly the part that can be seen. The same way as in Kosh.
@@ -199,7 +206,7 @@ function slide(box, jump) {
   items.forEach((item, i) => { const by = was.places[i] + moved[i] - places[i]; if (by && item !== on) move(item, [{ transform: `translateX(${by}px)` }, { transform: 'none' }], 200) })
 }
 /** How much room there is for what is in the middle: phones differ, and Chrome takes some for its address bar. */
-new ResizeObserver(([e]) => { const h = e.contentRect.height; e.target.classList.toggle('small', h < 285); e.target.classList.toggle('tiny', h < 225) }).observe(document.querySelector('.stage'))
+new ResizeObserver(([e]) => { const h = e.contentRect.height; e.target.classList.toggle('small', h < 310); e.target.classList.toggle('tiny', h < 250) }).observe(document.querySelector('.stage'))
 const sliders = new ResizeObserver(list => list.forEach(e => slide(e.target, true)))
 /** The logo only covers the time until the page works. Then it leaves at once, and does not wait for the TV. */
 let arrived = false
@@ -218,7 +225,7 @@ function showState() {
   put('what', on ? apps.find(a => a.id === tv.app)?.title ?? inputs.find(i => i.app === tv.app)?.title ?? places[tv.app] ?? 'TV' : 'TV')
   put('more-what', tv.timer && ready ? `Off at ${clock(tv.timer)}` : on ? 'On' : !ready ? 'Connecting' : tv.link === 'off' ? 'Off' : 'Looking for it')
   const say = {
-    lost: mine.home === 'tv' ? ['tv', 'The TV does not answer', 'Is it on? If it is, open TV Remote on the TV once. This phone must be on the home Wi-Fi.', 'Try again'] : ['wifi', 'No connection', 'Is this phone on the home Wi-Fi, and the computer awake?', 'Try again'],
+    lost: mine.home === 'tv' ? ['tv', 'The TV does not answer', 'Is it on? If it is, open TV Remote on the TV once. This phone must be on the home Wi‑Fi.', 'Try again'] : ['wifi', 'No connection', 'Is this phone on the home Wi‑Fi, and the computer awake?', 'Try again'],
     searching: ['tv', 'Looking for the TV', '', ''],
     pairing: ['tv', 'Look at the TV', 'Choose Allow there with the old remote', ''],
     off: ['tv', waking > Date.now() ? 'Turning on' : 'The TV is off', waking > Date.now() ? 'This can take a few seconds' : '', waking > Date.now() ? '' : 'Turn on'],

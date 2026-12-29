@@ -65,7 +65,7 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 .volume > [data-volume] { flex: 1; } .volume [data-volume] .sign { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; transition: transform .06s ease-out; } .volume [data-volume]:is(.held, :active) .sign { transform: scale(.88); }
 #q-speak { width: 40px; height: 40px; flex: none; }
 #speak-card { align-items: center; gap: 8px; text-align: center; padding: 22px 20px; } #speak-sign { animation: hear 1.4s ease-in-out infinite; } @keyframes hear { 50% { transform: scale(1.18); } } @media (prefers-reduced-motion: reduce) { #speak-sign { animation: none; } }
-@media (max-height: 700px) { #go-type { height: 40px; margin-bottom: 8px; } .key .caption { display: none; } .volume [data-volume] .sign { width: 38px; height: 38px; } }
+@media (max-height: 700px) { #go-type { height: 40px; margin-bottom: 8px; } .volume [data-volume] .sign { width: 38px; height: 38px; } }
 
 /* Video */
 .video { display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; padding: 16px 18px; gap: 8px; }
@@ -76,7 +76,7 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 .time { width: 100%; gap: 2px; } .track { position: relative; height: 40px; cursor: pointer; } .track::before, .track i { content: ''; position: absolute; left: 0; top: 17px; height: 6px; border-radius: 3px; } .track::before { right: 0; background: color-mix(in srgb, var(--ink) 16%, transparent); } .track i { right: 0; background: var(--ink); transform-origin: 0 50%; }
 .track b { position: absolute; left: 0; top: 10px; width: 20px; height: 20px; margin-left: -10px; border-radius: 50%; background: var(--ink); transition: scale calc(.2s * var(--span)) var(--springy); } .track.held b { scale: 1.45; }
 .video .picks { width: 100%; } #skip-ad, #video-ok { height: 46px; padding: 0 26px; } #video-ok { min-width: 120px; }
-@media (max-height: 800px) { .skip { width: 68px; height: 68px; } .play { width: 74px; height: 74px; } .video { padding: 8px 16px; gap: 2px; } .say { min-height: 40px; } .say .two { -webkit-line-clamp: 1; line-clamp: 1; } .video .picks button { height: 34px; } .video .track { height: 32px; } .video .track::before, .video .track i { top: 13px; } .video .track b { top: 6px; } }
+@media (max-height: 800px) { .skip { width: 68px; height: 68px; } .play { width: 74px; height: 74px; } .video { padding: 10px 16px; gap: min(5%, 24px); justify-content: center; } .say { min-height: 40px; } .say .two { -webkit-line-clamp: 1; line-clamp: 1; } .video .picks button { height: 34px; } .video .track { height: 32px; } .video .track::before, .video .track i { top: 13px; } .video .track b { top: 6px; } }
 
 /* Apps */
 .app { min-width: 0; overflow: hidden; display: grid; place-items: center; position: relative; padding: 0; }
@@ -116,14 +116,19 @@ h1, h2 { font-weight: inherit; } h1.b, h2.b { font-weight: 510; }
 /* Smaller phones, and Chrome with its address bar: less for the edges, more for the middle. */
 @media (max-height: 700px) { .bar { bottom: max(var(--bottom), 10px); } .tabs { height: 52px; padding: 4px; } .tabs button { height: 44px; } .tab { padding-bottom: calc(max(var(--bottom), 10px) + 62px); } }
 @media (max-height: 620px) { .top { margin-top: calc(var(--top) + 6px); min-height: 42px; } .round, #type { height: 42px; } .keys { grid-template-rows: 50px; margin-bottom: 8px; } .modes { margin-bottom: 8px; padding: 3px; } .stage { margin-bottom: 8px; } }
+/* Letters stay in their buttons. */
+#letters { position: absolute; visibility: hidden; font-weight: 400; font-size:100px; line-height: 1; font-family: -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, sans-serif; white-space: nowrap; }
+#app button { white-space: nowrap; } #app :is(.hit, .big) button, #app .hit > .press { white-space: normal; } .picks button { padding: 0 2px; }
+.big .app { overflow: hidden; } .big .app.caption { padding: 4px; white-space: normal; overflow-wrap: anywhere; line-height: 1.15; }
+@media (max-height: 700px) { .key { gap: 2px; } .key .sign svg { width: 20px; height: 20px; } }
 /* No room for the big button: the small one at the top is lit instead. */
-@media (max-height: 560px) { #go-type { display: none; } #app #type.wanted { background: var(--ink); color: var(--background); } }
-@media (max-width: 345px) { .inputs .inner.circle { display: none; } .top { gap: 8px; } }
-.stage.small .video { padding: 6px 14px; gap: 2px; } .stage.small .deck { gap: 18px; } .stage.small .skip { width: 60px; height: 60px; gap: 1px; } .stage.small .play { width: 66px; height: 66px; }
+@media (max-height: 560px) { .key .caption { display: none; } #go-type { display: none; } #app #type.wanted { background: var(--ink); color: var(--background); } }
+@media (max-width: 345px) { .inputs .inner.circle { display: none; } .block { padding: 14px 12px; } .picks { gap: 4px; } .picks button { font-size: 12.5px; } .top { gap: 8px; } }
+.stage.small .video { padding: 6px 14px; gap: 2px; justify-content: space-evenly; } .stage.small .deck { gap: 18px; } .stage.small .skip { width: 60px; height: 60px; gap: 1px; } .stage.small .play { width: 66px; height: 66px; }
 .stage.small .say { min-height: 18px; } .stage.small .say .two { -webkit-line-clamp: 1; line-clamp: 1; } .stage.small #video-note:not(:empty) { display: none; }
 .stage.small .time { flex-direction: row; align-items: center; gap: 12px; } .stage.small .time .row { display: contents; } .stage.small #at { order: -1; flex: none; } .stage.small .track { flex: 1; height: 34px; } .stage.small .track::before, .stage.small .track i { top: 14px; } .stage.small .track b { top: 7px; }
 .stage.small .over { gap: 6px; padding: 8px 16px; } .stage.small .over .pill { height: 44px; margin-top: 6px; } .stage.small :is(#skip-ad, #video-ok) { height: 40px; }
-.stage.tiny .skip { width: 50px; height: 50px; } .stage.tiny .play { width: 56px; height: 56px; } .stage.tiny .video { padding: 4px 12px; gap: 0; } .stage.tiny .video .picks button { height: 32px; } .stage.tiny .track { height: 28px; } .stage.tiny .track::before, .stage.tiny .track i { top: 11px; } .stage.tiny .track b { top: 4px; } .stage.tiny #over-icon { display: none; }
+.stage.tiny .skip { width: 50px; height: 50px; } .stage.tiny .play { width: 56px; height: 56px; } .stage.tiny .video { padding: 4px 12px; gap: 0; } .stage.tiny .video .picks button { height: 32px; } .stage.tiny .track { height: 28px; } .stage.tiny .track::before, .stage.tiny .track i { top: 11px; } .stage.tiny .track b { top: 4px; } .stage.tiny #over-icon { display: none; } .stage.tiny .over .title { font-size: 19px; } .stage.tiny .over .m { font-size: 13px; } .stage.tiny .over { gap: 4px; padding: 6px 12px; } .stage.tiny .over .pill { height: 40px; margin-top: 4px; }
 /* Tablets and phones that fold open: as wide as a hand can use, in the middle. */
 @media (min-width: 560px) and (min-height: 501px) { :root:not(.desk) .tab { padding-left: max(0px, calc(50% - 300px)); padding-right: max(0px, calc(50% - 300px)); } :root:not(.desk) .bar { left: max(16px, calc(50% - 284px)); right: max(16px, calc(50% - 284px)); } :root:not(.desk) .sheet { left: max(0px, calc(50% - 300px)); right: max(0px, calc(50% - 300px)); } }
 /* Sideways. Not when an older Chrome makes the page this low for its keyboard. */

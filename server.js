@@ -26,7 +26,8 @@ export const ourName = host => {
 }
 
 /** The colours of Kosh, for the browsers of older Android phones too. They do not know light-dark() (before Chrome 123) and
-    color-mix() (before 111), and then show no colours at all. `--lit` or `--dim` is empty, the other one lets its colour through. */
+    color-mix() (before 111), and then show no colours at all. `--lit` or `--dim` is empty, the other one lets its colour through.
+    Letters get `--text`, so that a phone with very large text does not push them out of the buttons: see letters() in page.js. */
 export function forOlder(text) {
   for (const word of ['light-dark(', 'color-mix(in srgb, var(--ink) ']) for (let from = 0; ;) {
     const at = text.indexOf(word, from); if (at < 0) break
@@ -37,7 +38,7 @@ export function forOlder(text) {
     if (now) text = text.slice(0, at) + now + text.slice(i + 1)
     from = now ? at : start
   }
-  return text
+  return text.replace(/\b(font-size: |font: \d+ )([\d.]+px)(?=[;/ }])/g, '$1calc($2 * var(--text, 1))')
 }
 /** `home`: where this runs. 'tv' when it is the app on the TV itself. */
 export function serve({ tv, yt, search, config, save: write = () => {}, now = Date.now, home = 'computer', about = () => ({}) }) {

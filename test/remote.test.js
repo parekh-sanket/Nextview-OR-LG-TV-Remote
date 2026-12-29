@@ -112,6 +112,7 @@ test('PIN: needed, limited, and only from this page', async () => {
 test('colours for older phones: nothing is left that they do not know', async () => {
   assert.equal(forOlder('a: linear-gradient(light-dark(#fff, rgb(1 2 3 / .2)), red)'), 'a: linear-gradient(var(--lit, #fff) var(--dim, rgb(1 2 3 / .2)), red)')
   assert.equal(forOlder('a: color-mix(in srgb, var(--ink) var(--soft, 70%), transparent)'), 'a: rgb(var(--ink-rgb) / var(--soft, 70%))')
+  assert.equal(forOlder('a { font-size: 13.5px; } b { font: 400 15px/1.2 x; }'), 'a { font-size: calc(13.5px * var(--text, 1)); } b { font: 400 calc(15px * var(--text, 1))/1.2 x; }')
   const d = await demo({ port: 0 }), page = await (await fetch(`http://127.0.0.1:${d.port}/`)).text(); await d.end()
   assert.ok(!page.includes('light-dark('))
 })
