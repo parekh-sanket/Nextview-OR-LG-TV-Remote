@@ -12,6 +12,7 @@ Under **More**, **This phone**. Each phone keeps its own, and they are gone if y
 | Pointer speed | Slow, normal, fast |
 | Scrolling | Like a phone, or the other way |
 | Look | Dark or light |
+| Full screen | Android only. Hides the address bar and the clock, for more room. It starts with your first tap; Back leaves it until the next tap |
 | Animations | Off, fast, normal, slow. **Reduce Motion** in the phone's own settings switches them off too |
 
 **When you speak, show results** also belongs to one phone. See [Searching](youtube-search.md#speaking).
@@ -26,6 +27,12 @@ Add the remote to the home screen and it opens like an app, without the bars of 
 - **Android:** Chrome, menu, **Add to Home screen**.
 
 **Open the new icon once while the TV is on.** The phone then keeps the page, so the remote opens at once, also when the TV is slow, off or not connected. It says that it is looking for the TV, and connects by itself when the TV is there. If the phone runs out of space it can throw the page away; then open it once with the TV on again. After an update of the remote it gets the new page by itself. The opening picture on an iPhone changes only when the shortcut is added again.
+
+## Small, large and older phones
+
+The remote fits itself to the phone: on a short screen the buttons move closer together, and nothing goes under the bar at the bottom. It works from about 280 x 450 points, sideways too. On tablets and phones that fold open it stays in the middle, as wide as a hand can use.
+
+It needs Chrome 106 or newer, which is what Android 6 can have. Very large text or zoom in Chrome counts like a smaller phone.
 
 ## Vibration on an iPhone
 

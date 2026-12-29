@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id), root = document.documentElement, al
 const { colour, glide, icon, path, signs, tile, wave } = kosh
 
 // What this phone remembers
-const mine = { speakTo: 'tv', buzz: 2, step: 10, mode: 'pad', speed: 1, turn: 1, look: 'dark', motion: 1 }
+const mine = { speakTo: 'tv', buzz: 2, step: 10, mode: 'pad', speed: 1, turn: 1, look: 'dark', motion: 1, full: false }
 try { Object.assign(mine, JSON.parse(localStorage.remote ?? '{}')) } catch { /* private window */ }
 const keep = () => { try { localStorage.remote = JSON.stringify(mine) } catch { /* private window */ } }
 
@@ -59,7 +59,7 @@ function look() {
   g.getContext('2d').putImageData(kosh.paintGlow(blue, mine.look !== 'light'), 0, 0)
 }
 const fit = () => {
-  const desk = innerWidth > 500 && innerHeight > 500
+  const desk = innerWidth > 500 && innerHeight > 500 && !matchMedia('(pointer: coarse)').matches   // the drawing of a phone is for computers, not for tablets and phones that fold open
   root.classList.toggle('desk', desk); root.classList.toggle('short', desk && innerHeight < 880)
   root.style.setProperty('--zoom', Math.min(1, innerHeight / 880))
   above(desk)
@@ -198,6 +198,8 @@ function slide(box, jump) {
   move(back, [{ transform: `translateX(${at.e}px) scaleX(${at.a * was.width / width})` }, { transform: `translateX(${x}px)` }], 200)
   items.forEach((item, i) => { const by = was.places[i] + moved[i] - places[i]; if (by && item !== on) move(item, [{ transform: `translateX(${by}px)` }, { transform: 'none' }], 200) })
 }
+/** How much room there is for what is in the middle: phones differ, and Chrome takes some for its address bar. */
+new ResizeObserver(([e]) => { const h = e.contentRect.height; e.target.classList.toggle('small', h < 285); e.target.classList.toggle('tiny', h < 225) }).observe(document.querySelector('.stage'))
 const sliders = new ResizeObserver(list => list.forEach(e => slide(e.target, true)))
 /** The logo only covers the time until the page works. Then it leaves at once, and does not wait for the TV. */
 let arrived = false
@@ -237,7 +239,7 @@ function showState() {
   showVideo(!say && mine.mode === 'video')
   $('mute').setAttribute('aria-pressed', tv.muted); $('mute').firstChild.innerHTML = sign(tv.muted ? 'muted' : 'speaker')
   const wants = on && tv.typing   // the TV has a text field open
-  $('type-dot').hidden = $('go-type').hidden = !wants
+  $('type-dot').hidden = $('go-type').hidden = !wants; $('type').classList.toggle('wanted', !!wants)
   put('type-note', on && tv.typing ? 'The TV is ready. What you type shows up there.' : 'Choose a search or text field on the TV first. Then what you type here shows up there.')
   put('timer-word', tv.timer ? `The TV goes off at ${clock(tv.timer)}` : mine.home === 'tv' ? 'The TV does this by itself' : 'Works while the computer is awake')
   const days = Math.floor(((tv.until ?? 0) - Date.now()) / 86400000); $('lease').hidden = mine.home !== 'tv' || !tv.until
@@ -569,6 +571,10 @@ function picks(id, list, now, choose) {
   if (!box.children.length) list.forEach(([name]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'press inner pill small'; b.textContent = name; box.append(b) })
   list.forEach(([, v], i) => { const b = box.children[i]; b.classList.toggle('on', v === now); b.setAttribute('aria-pressed', v === now); b.onclick = () => choose(v) })
 }
+// An Android phone can hide the address bar, but only right after a finger was on the page.
+const canFill = !touchy.iphone && !!document.fullscreenEnabled && matchMedia('(pointer: coarse)').matches
+addEventListener('click', () => setTimeout(fill)); addEventListener('pointerup', () => fill())
+function fill() { if (canFill && mine.full && !document.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}) }
 function showMine() {
   const set = (name, after) => v => { mine[name] = v; keep(); showMine(); after?.() }
   touchy.level = mine.buzz
@@ -577,6 +583,8 @@ function showMine() {
   picks('speed', [['Slow', 0], ['Normal', 1], ['Fast', 2]], mine.speed, set('speed'))
   picks('turn', [['Like a phone', 1], ['Other way', -1]], mine.turn, set('turn'))
   picks('look', [['Dark', 'dark'], ['Light', 'light']], mine.look, set('look', look))
+  $('whole').hidden = $('whole-line').hidden = !canFill
+  picks('full', [['Off', false], ['On', true]], mine.full, v => { mine.full = v; keep(); showMine(); if (!v && document.fullscreenElement) document.exitFullscreen().catch(() => {}) })
   kosh.setPace(mine.motion); root.toggleAttribute('data-still', !mine.motion)
   picks('motion', [['Off', 0], ['Fast', .6], ['Normal', 1], ['Slow', 1.5]], mine.motion, set('motion'))
   put('motion-note', matchMedia('(prefers-reduced-motion: reduce)').matches ? 'This phone has Reduce Motion on in its own settings, so nothing moves here' : 'The remote answers at once at every speed')

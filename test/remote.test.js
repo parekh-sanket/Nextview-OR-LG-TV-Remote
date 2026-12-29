@@ -12,7 +12,7 @@ import { demo } from './demo.js'
 import { get, phone, pin, run, until } from './help.js'
 import { FakeTV } from './fake-tv.js'
 import { TV, wakePacket } from '../tv.js'
-import { atHome, ourName, serve } from '../server.js'
+import { atHome, forOlder, ourName, serve } from '../server.js'
 
 run('buttons, clicks and movement arrive, and nothing is lost', {}, async (d, p) => {
   for (const n of ['UP', 'ENTER', 'BACK', 'HOME', 'PLAY']) p.send({ k: 'button', n })
@@ -108,6 +108,12 @@ test('PIN: needed, limited, and only from this page', async () => {
   // The phone shows the page it kept, without waiting for the TV, and hears when there is another one.
   assert.match(page.head['cache-control'], /max-age=31536000/); assert.equal(page.head.date, undefined)
   await d.end()
+})
+test('colours for older phones: nothing is left that they do not know', async () => {
+  assert.equal(forOlder('a: linear-gradient(light-dark(#fff, rgb(1 2 3 / .2)), red)'), 'a: linear-gradient(var(--lit, #fff) var(--dim, rgb(1 2 3 / .2)), red)')
+  assert.equal(forOlder('a: color-mix(in srgb, var(--ink) var(--soft, 70%), transparent)'), 'a: rgb(var(--ink-rgb) / var(--soft, 70%))')
+  const d = await demo({ port: 0 }), page = await (await fetch(`http://127.0.0.1:${d.port}/`)).text(); await d.end()
+  assert.ok(!page.includes('light-dark('))
 })
 test('the scripts of the page can be read together, as the phone does', () => {
   new Script(['kosh.js', 'haptics.js', 'page.js'].map(f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')).join('\n;\n'))

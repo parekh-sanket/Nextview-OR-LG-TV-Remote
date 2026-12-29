@@ -25,6 +25,20 @@ export const ourName = host => {
   return name === 'localhost' || name.endsWith('.local') || (/^[\d.]+$/.test(name) && atHome(name))
 }
 
+/** The colours of Kosh, for the browsers of older Android phones too. They do not know light-dark() (before Chrome 123) and
+    color-mix() (before 111), and then show no colours at all. `--lit` or `--dim` is empty, the other one lets its colour through. */
+export function forOlder(text) {
+  for (const word of ['light-dark(', 'color-mix(in srgb, var(--ink) ']) for (let from = 0; ;) {
+    const at = text.indexOf(word, from); if (at < 0) break
+    const start = at + word.length, parts = ['']; let i = start, deep = 0
+    for (; deep >= 0; i++) { const c = text[i]; if (c === undefined) return text; if ('([{'.includes(c)) deep++; if (')]}'.includes(c)) deep--; if (deep < 0) break; if (c === ',' && !deep) parts.push(''); else parts[parts.length - 1] += c }
+    const [a, b] = parts.map(p => p.trim())
+    const now = word[0] === 'l' ? `var(--lit, ${a}) var(--dim, ${b})` : b === 'transparent' ? `rgb(var(--ink-rgb) / ${a})` : null
+    if (now) text = text.slice(0, at) + now + text.slice(i + 1)
+    from = now ? at : start
+  }
+  return text
+}
 /** `home`: where this runs. 'tv' when it is the app on the TV itself. */
 export function serve({ tv, yt, search, config, save: write = () => {}, now = Date.now, home = 'computer', about = () => ({}) }) {
   // A full disk must not stop the remote.
@@ -35,8 +49,8 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
     let data = readFileSync(at(`public/${f}`))
     // The page brings its styles and scripts along: one trip to the TV, and nothing is black while the phone waits for the rest.
     if (f === 'index.html') data = Buffer.from(String(data)
-      .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (_, x) => `<style>${readFileSync(at(`public/${x}`), 'utf8')}</style>`)
-      .replace(/<script src="([\w-]+\.js)"><\/script>/g, (_, x) => { const s = readFileSync(at(`public/${x}`), 'utf8'); ours.push(`'sha256-${createHash('sha256').update(s).digest('base64')}'`); return `<script>${s}</script>` }))
+      .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (_, x) => `<style>${forOlder(readFileSync(at(`public/${x}`), 'utf8'))}</style>`)
+      .replace(/<script src="([\w-]+\.js)"><\/script>/g, (_, x) => { const s = forOlder(readFileSync(at(`public/${x}`), 'utf8')); ours.push(`'sha256-${createHash('sha256').update(s).digest('base64')}'`); return `<script>${s}</script>` }))
     if (f === 'index.html') { version = hash(data).slice(0, 16); data = Buffer.from(String(data).replace('<html ', `<html data-version="${version}" `)) }
     return [`/${f}`, { data, small: /\.png$/.test(f) ? null : gzipSync(data), type: types[f.split('.').pop()], tag: `"${hash(data).slice(0, 16)}"` }]
   }))
