@@ -24,7 +24,7 @@ Add the remote to the home screen and it opens like an app, without the bars of 
 - **iPhone:** Safari, **Share**, **Add to Home Screen**.
 - **Android:** Chrome, menu, **Add to Home screen**.
 
-After an update of the remote, close it fully and open it again. The opening picture on an iPhone changes only when the shortcut is added again.
+The phone keeps the page, so the remote shows at once, also when the TV is slow or off. After an update of the remote it gets the new page by itself. The opening picture on an iPhone changes only when the shortcut is added again.
 
 ## Vibration on an iPhone
 

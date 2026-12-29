@@ -2,7 +2,7 @@
 import { createServer } from 'node:http'
 import { connect } from 'node:net'
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
-import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync, renameSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import { WebSocketServer } from 'ws'
@@ -14,7 +14,7 @@ import { chooseTV, firstPin, newConfig } from './setup.js'
 const at = name => fileURLToPath(new URL(name, import.meta.url))
 const hash = text => createHash('sha256').update(text).digest('hex')
 const types = { html: 'text/html; charset=utf-8', css: 'text/css; charset=utf-8', js: 'text/javascript; charset=utf-8', png: 'image/png', webmanifest: 'application/manifest+json' }
-const files = ['index.html', 'style.css', 'kosh.js', 'page.css', 'page.js', 'haptics.js', 'manifest.webmanifest', 'icon-180.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', ...[[375, 812], [390, 844], [393, 852], [402, 874], [430, 932], [440, 956]].map(([w, h]) => `start-${w}x${h}.png`)]
+const files = ['index.html', 'style.css', 'kosh.js', 'page.css', 'page.js', 'haptics.js', 'manifest.webmanifest', 'icon-180.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', ...readdirSync(at('public')).filter(f => /^start-[\dx-]+\.png$/.test(f))]
 const buttons = new Set(['UP', 'DOWN', 'LEFT', 'RIGHT', 'ENTER', 'BACK', 'HOME', 'EXIT', 'MENU', 'PLAY', 'PAUSE', 'REWIND', 'FASTFORWARD'])
 
 const plain = ip => String(ip).replace(/^::ffff:/, '')
@@ -30,12 +30,14 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
   // A full disk must not stop the remote.
   const save = () => { try { write() } catch (e) { console.error(`Could not save: ${e.message}`) } }
   const ours = []                               // our own scripts, the only ones that may run in the page
+  let version = ''                              // of the page: a phone that kept an older one sees it here
   const pages = new Map(files.filter(f => existsSync(at(`public/${f}`))).map(f => {
     let data = readFileSync(at(`public/${f}`))
     // The page brings its styles and scripts along: one trip to the TV, and nothing is black while the phone waits for the rest.
     if (f === 'index.html') data = Buffer.from(String(data)
       .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (_, x) => `<style>${readFileSync(at(`public/${x}`), 'utf8')}</style>`)
       .replace(/<script src="([\w-]+\.js)"><\/script>/g, (_, x) => { const s = readFileSync(at(`public/${x}`), 'utf8'); ours.push(`'sha256-${createHash('sha256').update(s).digest('base64')}'`); return `<script>${s}</script>` }))
+    if (f === 'index.html') { version = hash(data).slice(0, 16); data = Buffer.from(String(data).replace('<html ', `<html data-version="${version}" `)) }
     return [`/${f}`, { data, small: /\.png$/.test(f) ? null : gzipSync(data), type: types[f.split('.').pop()], tag: `"${hash(data).slice(0, 16)}"` }]
   }))
   pages.set('/', pages.get('/index.html'))
@@ -61,7 +63,12 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
     }
     const page = pages.get(path)
     if (!page) return end(404, 'Nothing here')
-    const head = { 'Content-Type': page.type, 'Cache-Control': 'no-cache', ETag: page.tag, 'Content-Security-Policy': `default-src 'self'; script-src 'self' ${ours.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; connect-src 'self' ws:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`, Vary: 'Accept-Encoding' }
+    // The phone keeps the page and shows it at once, also while the TV is slow, asleep or not there: without this the screen
+    // stays black until the TV answers. The page asks for a new one itself when `version` is another (renew in page.js).
+    // No date: the clock of a TV that has just started can be wrong, and the phone would think the page is years old.
+    const kept = page.type === types.html || page.type === types.png
+    if (kept) res.sendDate = false
+    const head = { 'Content-Type': page.type, 'Cache-Control': kept ? 'private, max-age=31536000' : 'no-cache', ETag: page.tag, 'Content-Security-Policy': `default-src 'self'; script-src 'self' ${ours.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' https://i.ytimg.com; connect-src 'self' ws:; frame-ancestors 'none'; base-uri 'none'; form-action 'self'`, Vary: 'Accept-Encoding' }
     req.headers['if-none-match'] === page.tag ? end(304, '', head)
       : page.small && /\bgzip\b/.test(req.headers['accept-encoding'] ?? '') ? end(200, page.small, { ...head, 'Content-Encoding': 'gzip' }) : end(200, page.data, head)
   })
@@ -112,7 +119,7 @@ export function serve({ tv, yt, search, config, save: write = () => {}, now = Da
   const beat = setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue } ws.alive = false; ws.ping() } }, 15000)
 
   const onYouTube = () => tv.state.link === 'on' && /youtube/i.test(tv.state.app)
-  const state = () => ({ k: 'state', home, ...about(), ...tv.state, timer, youtube: onYouTube(), video: seen(), speed: yt?.speed ?? 1, skipAds: config.skipAds !== false, muteAds: !!config.muteAds, canSearch: !!search?.key, firstPin: config.pin === firstPin })
+  const state = () => ({ k: 'state', version, home, ...about(), ...tv.state, timer, youtube: onYouTube(), video: seen(), speed: yt?.speed ?? 1, skipAds: config.skipAds !== false, muteAds: !!config.muteAds, canSearch: !!search?.key, firstPin: config.pin === firstPin })
   let named = { id: '' }
   const seen = () => { const v = onYouTube() ? yt?.now() : null; return v ? { ...v, title: named.id === v.id ? named.title : '', by: named.id === v.id ? named.by : '' } : null }
   // For skipping ads it also listens when no phone is looking.

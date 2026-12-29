@@ -97,12 +97,24 @@ const stay = el => { if (typedIn === el) el.focus() }
 
 // The line to the computer that talks to the TV
 let ws, tv = { link: 'searching', screen: true, app: '', volume: null, muted: false, typing: false, timer: 0 }, apps = [], inputs = []
-let ready = false, ahead = 0, heard = 0, again, tries = 0, held = [], signedOut = false, lostAt = Date.now()
+let probe, ready = false, ahead = 0, heard = 0, again, tries = 0, held = [], signedOut = false, lostAt = Date.now()
 function connect() {
   clearTimeout(again)
   if (signedOut) return
   if (ws) { ws.onclose = ws.onmessage = null; ws.close() }
-  ready = false; ahead = 0
+  ws = null; ready = false; ahead = 0; heard = Date.now()
+  // First a small question, which can be dropped at once. An iPhone holds on to a line that nobody answers, and lets no new one through for 10 seconds, also when the TV is there again.
+  probe?.abort()
+  const me = probe = new AbortController(), late = setTimeout(() => me.abort(), 2500)
+  fetch('manifest.webmanifest', { method: 'HEAD', cache: 'no-store', signal: me.signal }).then(() => true, () => false).then(there => {
+    clearTimeout(late)
+    if (probe !== me || signedOut) return
+    if (there) return line()
+    showState(); later()
+  })
+}
+const later = () => { clearTimeout(again); again = setTimeout(connect, Math.min(250 * 2 ** tries++, 3000)) }
+function line() {
   const me = ws = new WebSocket(`ws://${location.host}/live`)
   heard = Date.now()
   me.onmessage = e => {
@@ -113,7 +125,7 @@ function connect() {
         ready = true; tries = 0
         held.filter(h => Date.now() - h.at < 1500).forEach(h => me.send(h.text)); held = []
       }
-      const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState()
+      const { k, ...rest } = m; if (mine.home !== m.home) { mine.home = m.home; keep() } took(rest); showState(); renew(m.version)
     } else if (m.k === 'lists') { apps = m.apps; inputs = m.inputs; showLists() }
     else if (m.k === 'ok') ahead = Math.max(0, ahead - 1)
     else if (m.k === 'found') found(m)
@@ -126,8 +138,20 @@ function connect() {
     if (ready) lostAt = Date.now()
     ready = false; letGo(); showState()
     if (e.code === 4401) return login()
-    again = setTimeout(connect, Math.min(250 * 2 ** tries++, 3000))
+    later()
   }
+}
+/** This phone shows the page it kept, so that nothing is black while it looks for the TV. If the TV has another one by now, get it: at once when the remote has just been opened, otherwise it is there the next time. */
+let renewing = false, used = false
+addEventListener('pointerdown', () => { used = true }, { capture: true, passive: true })
+async function renew(version) {
+  if (!version || renewing || version === root.dataset.version) return
+  renewing = true
+  try {
+    const fresh = await (await fetch(location.href, { cache: 'reload' })).text()
+    if (fresh.includes(`data-version="${version}"`)) { if (!used && performance.now() < 15000) location.reload(); return }   // never again and again
+  } catch { /* the line is gone: with the next connection */ }
+  renewing = false
 }
 /** What is pressed while the phone is just waking up still counts, for a moment. */
 function send(m, wait = true) {

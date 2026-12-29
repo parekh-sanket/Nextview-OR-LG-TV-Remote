@@ -1,3 +1,4 @@
+import { Script } from 'node:vm'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtempSync, readFileSync, statSync } from 'node:fs'
@@ -104,7 +105,12 @@ test('PIN: needed, limited, and only from this page', async () => {
   assert.equal((await get(d.port, '/', { Host: 'evil.example' })).code, 403)
   for (const x of ['/../config.json', '/config.json', '/.tv-client-key', '/%2e%2e/config.json', '/icon/%']) assert.notEqual((await get(d.port, x)).code, 200, x)
   const page = await get(d.port, '/'); assert.equal(page.code, 200); assert.equal((await get(d.port, '/', { 'if-none-match': page.head.etag })).code, 304)
+  // The phone shows the page it kept, without waiting for the TV, and hears when there is another one.
+  assert.match(page.head['cache-control'], /max-age=31536000/); assert.equal(page.head.date, undefined)
   await d.end()
+})
+test('the scripts of the page can be read together, as the phone does', () => {
+  new Script(['kosh.js', 'haptics.js', 'page.js'].map(f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8')).join('\n;\n'))
 })
 test('pairing: waits for Allow, and keeps the key for itself', async () => {
   const box = await new FakeTV({ prompt: true }).start(), keyFile = join(mkdtempSync(join(tmpdir(), 'tv-')), 'key')
