@@ -15,7 +15,9 @@
     "pin": "node server.js --new-pin",
     "demo": "node test/demo.js",
     "test": "node --test test/*.test.js",
-    "test-old": "NODE_OPTIONS='--import ./test/old-node.js' node --test test/*.test.js"
+    "test-old": "NODE_OPTIONS='--import ./test/old-node.js' node --test test/*.test.js",
+    "screens": "node test/screens.js",
+    "taps": "node test/taps.js"
   },
   "dependencies": {
     "ws": "^8.18.0"

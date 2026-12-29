@@ -6,6 +6,12 @@
 
 The phones talk to `server.js` over a WebSocket. Movement is joined while the TV is busy, and a phone sends only a few steps ahead, so nothing piles up when the Wi-Fi stops for a moment.
 
+## The page on the phone
+
+- **One piece.** `server.js` puts styles and scripts into the page and sends it compressed. The phone keeps it, so it opens at once, also while the TV is off. When it connects, it hears the version of the TV and fetches a new page if there is one.
+- **Older browsers.** `forOlder()` in `server.js` writes new kinds of colours in a way that Chrome from 2021 knows. `public/old.js` runs first and tells phones before iOS 15 or Chrome 88 that they are too old.
+- **Every size.** The middle part looks at its own height and becomes `roomy`, `small` or `tiny`. If the phone makes letters larger, the page follows up to a fifth, and not at all on the narrowest phones.
+
 ## YouTube
 
 `youtube.js` connects like a phone that casts to the YouTube app of the TV. It is told where the video is, that an advert plays, and when Skip is allowed. This is not an official way. In other apps, jumping sends arrow keys.

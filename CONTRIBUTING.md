@@ -9,9 +9,11 @@ npm install
 npm run demo     # http://localhost:8090 on this computer, PIN 1234, with a pretend TV
 npm test
 npm run test-old # the same tests, without what the old Node on a TV does not have
+npm run screens  # the page at the sizes of all phones, in a real browser
+npm run taps     # presses every button: does the TV hear it?
 ```
 
-You need Node 20 or newer, and `openssl` for the pretend TV (Mac and Linux have it).
+You need Node 20 or newer, and `openssl` for the pretend TV (Mac and Linux have it). `screens` and `taps` also need Google Chrome and `npm i --no-save playwright-core`. Run them one at a time: they are heavy. [More about testing](.claude/skills/tv-remote/testing.md)
 
 The real remote runs on port **8080** (`npm start`), the pretend one on **8090**. [How to set it up](docs/setup/README.md)
 
@@ -27,6 +29,22 @@ The real remote runs on port **8080** (`npm start`), the pretend one on **8090**
 | `public/` | What the phones show. `style.css` and `kosh.js` come from [Kosh Management](https://github.com/parekh-sanket/kosh-management): please do not change them here |
 | `tv-app/` | The app for the TV itself |
 | `test/` | The tests, a pretend TV and a pretend YouTube |
+| `.claude/skills/tv-remote/` | What we learned: how to develop, test and release, and all edge cases |
+
+## With Claude
+
+This project brings a **skill** for [Claude Code](https://claude.com/claude-code). It knows the rules, the checks for each kind of change, the sizes of phones, and what has gone wrong before.
+
+1. Open the folder of the project in Claude Code. It finds the skill by itself.
+2. Say what you want, for example *"Add a button for subtitles"*. Or call the skill by its name: `/tv-remote`.
+
+| Page | |
+|---|---|
+| [Development](.claude/skills/tv-remote/SKILL.md) | Where things are, rules, a new button step by step, releasing |
+| [Testing](.claude/skills/tv-remote/testing.md) | Which check for which change, sizes of phones, a list for a real TV |
+| [Edge cases](.claude/skills/tv-remote/edge-cases.md) | What has gone wrong before, so that it does not come back |
+
+They are plain text and just as useful without Claude. Did you find a new edge case? Please add a line.
 
 ## Rules
 

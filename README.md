@@ -12,7 +12,7 @@ Every phone at home becomes a remote for your webOS TV. It opens in the browser,
 | ✨ **See what it can do** | **[Features](docs/features/README.md)**: one page for each, with pictures |
 | 📱 **Open it on my phone** | **[On the phone](docs/setup/phone.md)**: address, port, PIN, home screen |
 | 🩹 **Fix a problem** | **[Problems](docs/setup/problems.md)** |
-| 👩‍💻 **Change the code** | **[Contribute](CONTRIBUTING.md)** |
+| 👩‍💻 **Change the code** | **[Contribute](CONTRIBUTING.md)**, also [with Claude](CONTRIBUTING.md#with-claude) |
 
 ## The address for your phone
 
@@ -61,6 +61,17 @@ LG TVs with webOS, and TVs of other brands that use webOS, such as Nextview.
 | ✅ Tried on | One Nextview TV with webOS 7.5.9 (webOS TV 22) |
 | ❔ Should work | Other TVs from about webOS 6 (2021). [Tell us](../../issues/new/choose) if it works on yours |
 | ❌ Does not work | Android TV, Google TV, Fire TV, Samsung |
+
+## Which phones
+
+Every phone at home, small or large, and tablets. Nothing to install.
+
+| | |
+|---|---|
+| 🍎 **iPhone** | iOS 15 or newer: iPhone 6s, the first SE, and every one after them |
+| 🤖 **Android** | Android 5 or newer with Chrome up to date: Samsung, Vivo, Realme, OnePlus, Oppo, Xiaomi, Pixel and others |
+
+The page is checked at about 200 screen sizes in the engines of Chrome and Safari, also with the larger text that many people set. Not every phone was tried by hand: [tell us](../../issues/new/choose) if something looks wrong on yours.
 
 ## Safe at home
 

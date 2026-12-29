@@ -58,12 +58,12 @@ function look() {
   const g = $('glow'); g.width = kosh.glowWidth; g.height = kosh.glowHeight
   g.getContext('2d').putImageData(kosh.paintGlow(blue, mine.look !== 'light'), 0, 0)
 }
-/** Many Android phones make all letters larger, up to twice. A button cannot grow as much. So they may be a fifth larger here, and no more. */
+/** Many Android phones make all letters larger, up to twice. A button cannot grow as much. So they may be a fifth larger here, and no more. On the narrowest phones there is no room for that. */
 function letters() {
-  const pen = letters.pen ??= document.createElement('canvas').getContext('2d'), el = $('letters')
+  const most = innerWidth < 320 ? 1 : 1.2, pen = letters.pen ??= document.createElement('canvas').getContext('2d'), el = $('letters')
   pen.font = `100px ${getComputedStyle(el).fontFamily}`
   const larger = el.getBoundingClientRect().width / pen.measureText(el.textContent).width / (root.classList.contains('short') ? +root.style.getPropertyValue('--zoom') || 1 : 1)
-  root.style.setProperty('--text', larger > 1.2 ? (1.2 / larger).toFixed(3) : 1)
+  root.style.setProperty('--text', larger > most ? (most / larger).toFixed(3) : 1)
 }
 const fit = () => {
   const desk = innerWidth > 500 && innerHeight > 500 && !matchMedia('(pointer: coarse)').matches   // the drawing of a phone is for computers, not for tablets and phones that fold open
